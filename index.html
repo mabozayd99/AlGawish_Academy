@@ -213,10 +213,6 @@ body.dark-mode .lesson:hover{background:#202d47}
     </div>
     <div class="section card"><h2 data-ar="نظام التعلم" data-en="How it works">نظام التعلم</h2><div class="grid"><div><b>🎥 <span data-ar="شاهد الدرس" data-en="Watch the lesson">شاهد الدرس</span></b><p class="muted" data-ar="شاهد فيديو الشرح الذي يضيفه المدرس." data-en="Watch the video uploaded by the teacher.">شاهد فيديو الشرح الذي يضيفه المدرس.</p></div><div><b>📝 <span data-ar="حل الامتحان" data-en="Take the exam">حل الامتحان</span></b><p class="muted" data-ar="اختبر فهمك بعد كل درس." data-en="Test your understanding after each lesson.">اختبر فهمك بعد كل درس.</p></div><div><b>🔓 <span data-ar="افتح الدرس التالي" data-en="Unlock the next lesson">افتح الدرس التالي</span></b><p class="muted" data-ar="احصل على 50% على الأقل للانتقال للدرس التالي." data-en="Score at least 50% to unlock the next lesson.">احصل على 50% على الأقل للانتقال للدرس التالي.</p></div></div></div>
 
-
-
-
-
     <div class="section">
       <h2>✨ تعلم معنا خطوة بخطوة</h2>
       <div class="grid">
@@ -248,7 +244,7 @@ body.dark-mode .lesson:hover{background:#202d47}
           </select>
           <small class="muted">اختيار لغات متاح للصفوف من أولى إعدادي إلى تالتة إعدادي، وللصف الأول الثانوي فقط.</small>
         </div>
-        <button class="btn" onclick="studentLogin()">دخول / إنشاء حساب</button>
+        <button class="btn" id="studentAuthBtn" onclick="studentLogin()">دخول / إنشاء حساب</button>
       </div>
       <div id="teacherAuth" class="hidden">
         <div class="notice">🔐 <span data-ar="هذه المنطقة مخصصة للمدرس فقط." data-en="Teacher access only.">هذه المنطقة مخصصة للمدرس فقط.</span></div>
@@ -373,14 +369,17 @@ body.dark-mode .lesson:hover{background:#202d47}
   </section>
 
   <!-- إعداد وتصميم محمود أبوزايد: التذييل وبيانات المعلمة وحقوق التصميم -->
-  <footer class="footer">معلمة المادة: <b>مرفت الجاويش | Mervat AlGawish</b><br>للتواصل مع صاحب المنصة: <b dir="ltr">01515272692</b><br><b>إعداد وتصميم محمود أبوزايد</b><br>جميع الحقوق محفوظة © <span id="year"></span></footer>
+  <footer class="footer">معلمة المادة: <b>مرفت الجاويش | Mervat AlGawish</b><br>للتواصل مع مسؤول المنصة: <b dir="ltr">01515272692</b><br><b>إعداد وتصميم محمود أبوزايد</b><br>جميع الحقوق محفوظة © <span id="year"></span></footer>
 </div>
+
+<!-- مكتبة Supabase الرسمية -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 /* ============================================================
    إعداد وتصميم محمود أبوزايد
-   تنبيه مهم: هذا ملف تجريبي يعمل محلياً على نفس المتصفح والجهاز.
-   لا يحتوي على خادم أو قاعدة بيانات سحابية.
+   تنبيه مهم: هذا الملف يجمع بين التخزين المحلي (localStorage + IndexedDB)
+   والربط السحابي مع Supabase لحفظ حسابات وبيانات الطلاب.
    ============================================================ */
 
 /* كلمة مرور المدرس: وضعت كما طلب صاحب المشروع.
@@ -388,14 +387,22 @@ body.dark-mode .lesson:hover{background:#202d47}
    لذلك لا تستخدم هذا الملف وحده كمنصة عامة على الإنترنت. */
 const TEACHER_PASSWORD = "112233445566778899";
 
+/* بيانات الربط السحابي بمشروع Supabase */
+const SUPABASE_URL = "https://olmbbmhwmerkvdvjithm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H6BQjXmD4dOkrVqijJqYbw_VCMrADdy";
+const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
 /* أسماء مفاتيح التخزين المحلي للطلاب والدروس والامتحانات والنتائج */
 const DB_KEYS = {students:"mg_students_v1", lessons:"mg_lessons_v1", exams:"mg_exams_v1", progress:"mg_progress_v1", subscriptions:"mg_subscriptions_v1", session:"mg_session_v1"};
-let currentGrade = 1;
+let currentGrade = "sec1";
 let currentLessonId = null;
 let currentExam = null;
 let language = "ar";
 let questionEditorCount = 0;
 let activeLessonFilter = "all";
+let isStudentAuthBusy = false;
 
 /* أدوات مساعدة للتعامل مع التخزين المحلي */
 function readDB(key, fallback=[]){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch(e){return fallback}}
@@ -409,6 +416,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function currentSession(){return readDB(DB_KEYS.session,null)}
 function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)el.innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:""}
+function phoneToAuthEmail(phone){return `${String(phone||"").trim()}@algawish.academy`}
 
 /* نظام IndexedDB لحفظ ملفات الفيديو محلياً حتى بعد إغلاق الصفحة */
 let videoDBPromise = new Promise((resolve,reject)=>{
@@ -426,7 +434,7 @@ async function getVideo(id){
 }
 async function deleteVideo(id){
   const db=await videoDBPromise;
-  return new Promise((resolve,reject)=>{const tx=db.transaction("videos","readwrite");tx.objectStore("videos").delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error)});
+  return new Promise((resolve,reject)=>{const tx=db.transaction("videos","readwrite");tx.objectStore("videos").delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(req.error)});
 }
 
 /* إظهار شاشة واحدة فقط لتسهيل التنقل داخل ملف HTML الواحد */
@@ -442,7 +450,7 @@ function setAuthMode(mode){
   setMessage("authMessage","");
 }
 
-/* إنشاء حساب طالب محلي أو تسجيل دخوله */
+/* إنشاء حساب طالب أو تسجيل دخوله بالرقم وكلمة السر وربطه بـ Supabase */
 function showAuthForGrade(stage){showAuth();setAuthMode("student");document.getElementById("studentStage").value=stage;updateGradeChoices();updateSchoolTypeVisibility()}
 function updateGradeChoices(){
   const stage=document.getElementById("studentStage").value;
@@ -466,28 +474,124 @@ function updateSchoolTypeVisibility(){
     if(schoolType)schoolType.value="general";
   }
 }
-function studentLogin(){
+function setStudentAuthBusy(busy){
+  isStudentAuthBusy=busy;
+  const btn=document.getElementById("studentAuthBtn");
+  if(btn){
+    btn.disabled=busy;
+    btn.textContent=busy?"جاري المعالجة...":"دخول / إنشاء حساب";
+  }
+}
+async function studentLogin(){
+  if(isStudentAuthBusy)return;
   const name=document.getElementById("studentName").value.trim();
   const phone=document.getElementById("studentPhone").value.trim();
   const password=document.getElementById("studentPassword").value;
   const stage=document.getElementById("studentStage").value;
   const grade=document.getElementById("studentGrade").value;
   const schoolType=isLanguageChoiceAllowed(stage,grade)?document.getElementById("studentSchoolType").value:"general";
+
   if(!name||!/^\d{11}$/.test(phone)||!password||password.length<6||!stage||!grade){
-    setMessage("authMessage","أكمل البيانات. رقم الهاتف يجب أن يتكون من 11 رقمًا إنجليزيًا فقط، وكلمة المرور 6 أحرف على الأقل.","error");return
+    setMessage("authMessage","أكمل البيانات. رقم الهاتف يجب أن يتكون من 11 رقمًا إنجليزيًا فقط، وكلمة المرور 6 أحرف على الأقل.","error");
+    return;
   }
-  const students=getStudents();let student=students.find(s=>s.phone===phone);
-  if(student){
-    if(student.password!==password){setMessage("authMessage","كلمة المرور غير صحيحة.","error");return}
-    student.name=name;student.stage=stage;student.grade=grade;student.schoolType=schoolType;
-  }else{
-    student={id:uid(),name,phone,identity:phone,password,stage,grade,schoolType,createdAt:new Date().toISOString()};
-    students.push(student);
+
+  if(!supabaseClient){
+    setMessage("authMessage","تعذر تحميل مكتبة الاتصال بقاعدة البيانات. تحقق من الاتصال بالإنترنت وأعد تحميل الصفحة.","error");
+    return;
   }
-  writeDB(DB_KEYS.students,students);
-  writeDB(DB_KEYS.session,{role:"student",studentId:student.id});
-  currentGrade=grade;document.getElementById("currentUser").textContent=student.name;
-  openGrade(grade);
+
+  setStudentAuthBusy(true);
+  setMessage("authMessage","جاري التحقق من الحساب وحفظ البيانات...","");
+
+  try{
+    const authEmail=phoneToAuthEmail(phone);
+
+    // 1. تجربة تسجيل الدخول أولاً إذا كان الحساب موجودًا مسبقًا
+    let {data:signInData, error:signInError}=await supabaseClient.auth.signInWithPassword({
+      email:authEmail,
+      password:password
+    });
+
+    let activeUser=signInData?.user||null;
+
+    // 2. إذا لم يكن موجودًا أو لم تنجح محاولة الدخول، ننشئ حسابًا جديدًا للطالب
+    if(!activeUser){
+      if(signInError && /invalid login credentials/i.test(signInError.message||"")){
+        const {data:signUpData, error:signUpError}=await supabaseClient.auth.signUp({
+          email:authEmail,
+          password:password
+        });
+
+        if(signUpError){
+          if(/already registered|user already registered/i.test(signUpError.message||"")){
+            setMessage("authMessage","رقم الهاتف مسجل مسبقًا ولكن كلمة المرور غير صحيحة.","error");
+          }else{
+            setMessage("authMessage","تعذر إنشاء الحساب: "+(signUpError.message||"خطأ غير معروف"),"error");
+          }
+          return;
+        }
+        activeUser=signUpData?.user||null;
+      }else if(signInError){
+        setMessage("authMessage","تعذر تسجيل الدخول: "+(signInError.message||"خطأ غير معروف"),"error");
+        return;
+      }
+    }
+
+    if(!activeUser){
+      setMessage("authMessage","لم يتم إتمام تسجيل الدخول. تأكد من تعطيل Confirm email في إعدادات Supabase Auth.","error");
+      return;
+    }
+
+    // 3. حفظ أو تحديث بيانات الطالب في جدول students على Supabase
+    const {error:dbError}=await supabaseClient
+      .from("students")
+      .upsert({
+        id:activeUser.id,
+        full_name:name,
+        phone:phone,
+        stage:stage,
+        grade:grade,
+        school_type:schoolType
+      },{onConflict:"id"});
+
+    if(dbError){
+      setMessage("authMessage","تم تسجيل الدخول لكن تعذر حفظ بيانات الجدول: "+(dbError.message||"خطأ في قاعدة البيانات"),"error");
+      return;
+    }
+
+    // 4. مزامنة بيانات الطالب محلياً لفتح واجهة الصف بسلاسة
+    const students=getStudents();
+    let student=students.find(s=>s.id===activeUser.id || s.phone===phone);
+    const studentRecord={
+      id:activeUser.id,
+      name:name,
+      phone:phone,
+      identity:phone,
+      stage:stage,
+      grade:grade,
+      schoolType:schoolType,
+      createdAt:student?.createdAt||new Date().toISOString()
+    };
+
+    if(student){
+      Object.assign(student,studentRecord);
+    }else{
+      student=studentRecord;
+      students.push(student);
+    }
+
+    writeDB(DB_KEYS.students,students);
+    writeDB(DB_KEYS.session,{role:"student",studentId:student.id});
+    currentGrade=grade;
+    document.getElementById("currentUser").textContent=student.name;
+    setMessage("authMessage","تم حفظ بياناتك وتسجيل دخولك بنجاح!","ok");
+    openGrade(grade);
+  }catch(err){
+    setMessage("authMessage","حدث خطأ أثناء الاتصال بالخادم. حاول مرة أخرى.","error");
+  }finally{
+    setStudentAuthBusy(false);
+  }
 }
 function teacherLogin(){
   const pass=document.getElementById("teacherPassword").value;
@@ -495,7 +599,13 @@ function teacherLogin(){
   writeDB(DB_KEYS.session,{role:"teacher"});
   refreshTeacherPanel();showView("teacherView");
 }
-function logout(){localStorage.removeItem(DB_KEYS.session);goHome()}
+async function logout(){
+  try{
+    if(supabaseClient)await supabaseClient.auth.signOut();
+  }catch(e){}
+  localStorage.removeItem(DB_KEYS.session);
+  goHome();
+}
 
 /* التحقق من صلاحية الطالب والدرس السابق */
 function hasPassed(studentId,lesson){
@@ -767,7 +877,6 @@ function renderTeacherStats(){
   const host=document.getElementById("teacherStats");if(!host)return;
   const students=getStudents(),lessons=getLessons(),exams=getExams(),progress=getProgress();
   const passed=progress.filter(p=>p.examSubmitted&&(p.lastScore??p.score)>=50).length;
-  const active=readDB(DB_KEYS.subscriptions,[]).filter(s=>!s.cancelled&&(!s.expiresAt||new Date(s.expiresAt).getTime()>Date.now())).length;
   host.innerHTML=[["👩‍🎓",students.length,"إجمالي الطلاب"],["🎥",lessons.length,"الدروس المضافة"],["📝",exams.length,"الامتحانات"],["⭐",passed,"امتحانات مجتازة"]].map(x=>`<div class="teacher-stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join("");
 }
 
@@ -981,93 +1090,13 @@ loadTheme();
 (function init(){
   const session=currentSession();
   if(session?.role==="teacher"){refreshTeacherPanel();showView("teacherView")}
-  else if(session?.role==="student"&&getStudents().some(s=>s.id===session.studentId)){openGrade("sec1")}
+  else if(session?.role==="student"){
+    const student=getStudents().find(s=>s.id===session.studentId);
+    if(student){openGrade(student.grade||"sec1")}
+    else{goHome()}
+  }
   else{goHome()}
 })();
-</script>
-   <!-- 1. استدعاء مكتبة Supabase الرسمية -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-  // 2. بيانات الاتصال بمشروعك على Supabase
-  const SUPABASE_URL = 'https://olmbbmhwmerkvdvjithm.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_H6BQjXmD4dOkrVqijJqYbw_VCMrADdy';
-  
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  // 3. دالة إنشاء حساب طالب جديد وحفظ بياناته في جدول students
-  async function registerStudent(email, password, fullName, grade) {
-    // أولاً: إنشاء حساب دخول للطالب في Supabase Auth
-    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-      email: email,
-      password: password
-    });
-
-    if (authError) {
-      alert('خطأ في إنشاء الحساب: ' + authError.message);
-      return;
-    }
-
-    // ثانياً: حفظ بيانات الطالب في جدول students
-    if (authData.user) {
-      const { error: dbError } = await supabaseClient
-        .from('students')
-        .insert([
-          {
-            id: authData.user.id,
-            full_name: fullName,
-            email: email,
-            grade: grade
-          }
-        ]);
-
-      if (dbError) {
-        alert('تم إنشاء الحساب ولكن حدث خطأ في حفظ البيانات: ' + dbError.message);
-      } else {
-        alert('تم إنشاء حساب الطالب وحفظ بياناته بنجاح!');
-      }
-    }
-  }
-
-  // 4. دالة تسجيل دخول الطالب
-  async function loginStudent(email, password) {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) {
-      alert('فشل تسجيل الدخول: ' + error.message);
-      return null;
-    }
-
-    alert('تم تسجيل الدخول بنجاح!');
-    return data.user;
-  }
-
-  // 5. دالة جلب بيانات الطالب الحالي بعد تسجيل الدخول
-  async function getStudentProfile() {
-    const { data: { user } } = await supabaseClient.auth.getUser();
-    if (!user) return null;
-
-    const { data, error } = await supabaseClient
-      .from('students')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-
-    if (error) {
-      console.error('خطأ في جلب البيانات:', error.message);
-      return null;
-    }
-    return data;
-  }
-
-  // 6. دالة تسجيل الخروج
-  async function logoutStudent() {
-    await supabaseClient.auth.signOut();
-    alert('تم تسجيل الخروج');
-  }
 </script>
 </body>
 </html>
