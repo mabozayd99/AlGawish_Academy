@@ -416,7 +416,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function currentSession(){return readDB(DB_KEYS.session,null)}
 function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)el.innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:""}
-function phoneToAuthEmail(phone){return `${String(phone||"").trim()}@algawish.academy`}
+function phoneToAuthEmail(phone){return `student.${String(phone||"").trim()}@gmail.com`}
 
 /* نظام IndexedDB لحفظ ملفات الفيديو محلياً حتى بعد إغلاق الصفحة */
 let videoDBPromise = new Promise((resolve,reject)=>{
@@ -505,7 +505,7 @@ async function studentLogin(){
   setMessage("authMessage","جاري التحقق من الحساب وحفظ البيانات...","");
 
   try{
-    const authEmail=phoneToAuthEmail(phone);
+    const authEmail=(phone);
 
     // 1. تجربة تسجيل الدخول أولاً إذا كان الحساب موجودًا مسبقًا
     let {data:signInData, error:signInError}=await supabaseClient.auth.signInWithPassword({
