@@ -507,7 +507,6 @@ async function studentLogin(){
 
   try{
     const authEmail=phoneToAuthEmail(phone);
-    console.debug("Auth email payload:", authEmail);
 
     // 1. تجربة تسجيل الدخول أولاً إذا كان الحساب موجودًا مسبقًا
     let {data:signInData, error:signInError}=await supabaseClient.auth.signInWithPassword({
@@ -548,20 +547,12 @@ async function studentLogin(){
 
     // 3. حفظ أو تحديث بيانات الطالب في جدول students على Supabase
     const {error:dbError}=await supabaseClient
-      .const {error:dbError}=await supabaseClient
-  .from("students")
-  .upsert({
-    id:activeUser.id,
-    full_name:name,
-    phone:phone,
-    email:authEmail,
-    stage:stage,
-    grade:grade,
-    school_type:schoolType
-  },{onConflict:"id"});
+      .from("students")
+      .upsert({
         id:activeUser.id,
         full_name:name,
         phone:phone,
+        email:authEmail,
         stage:stage,
         grade:grade,
         school_type:schoolType
@@ -753,7 +744,6 @@ function openExamFor(lessonId){
   let record=progress.find(x=>x.studentId===session.studentId&&x.lessonId===lessonId);
   const reviewOnly=!!(record?.examSubmitted && !record?.allowRetake);
 
-  // لو المدرس سمح بمحاولة جديدة، نحفظ المحاولة السابقة في السجل ثم نستهلك الإذن.
   if(record?.allowRetake){
     record.attemptHistory=record.attemptHistory||[];
     if(record.examSubmitted){
