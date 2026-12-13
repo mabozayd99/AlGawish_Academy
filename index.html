@@ -152,8 +152,8 @@ body.dark-mode .book-card{background:#18243d}
       <div class="row between" style="margin-top:14px;color:#fff"><span>إنجازك في الصف</span><b id="dashPercent">0%</b></div>
       <div class="dashboard-progress"><span id="dashProgressBar" style="width:0%"></span></div>
       <div class="student-shortcuts">
-        <button class="btn goldbtn" type="button" onclick="document.getElementById('lessonList').scrollIntoView({behavior:'smooth',block:'start'})">ابدأ التعلم الآن <span aria-hidden="true">←</span></button>
-        <span class="student-shortcuts-note">دروسك وامتحاناتك مرتبة هنا خطوة بخطوة</span>
+        <button class="btn goldbtn" type="button" onclick="openMyLessons()">دروسي <span aria-hidden="true">←</span></button>
+        <span class="student-shortcuts-note">ادخل إلى واجهة دروسك المستقلة لمشاهدة الشرح وحل الامتحانات</span>
       </div>
     </div>
 
@@ -176,16 +176,9 @@ body.dark-mode .book-card{background:#18243d}
     </div>
 
     <div class="card section">
-      <div class="row between"><h2 id="gradeTitle"></h2><span class="badge">📚 خطتك التعليمية</span></div>
-      <p class="muted">دروسك مرتبة حسب المنهج. شاهد الدرس التعريفي المجاني، ثم فعّل اشتراكك للوصول لباقي المحتوى.</p>
+      <div class="row between"><h2 id="gradeTitle"></h2><button class="btn" type="button" onclick="openMyLessons()">📚 دروسي</button></div>
+      <p class="muted">اضغط على زر «دروسي» لفتح واجهة دروسك الخاصة وامتحاناتها.</p>
       <div id="studentSubscription"></div>
-      <div class="lesson-tools">
-        <input id="lessonSearch" type="search" placeholder="🔎 ابحث عن درس بالاسم..." oninput="renderLessons()">
-        <button class="lesson-filter active" data-filter="all" onclick="setLessonFilter('all',this)">كل الدروس</button>
-        <button class="lesson-filter" data-filter="open" onclick="setLessonFilter('open',this)">المتاح</button>
-        <button class="lesson-filter" data-filter="done" onclick="setLessonFilter('done',this)">تم اجتيازه</button>
-      </div>
-      <div id="lessonList"></div>
     </div>
 
     <div class="card section">
@@ -195,13 +188,38 @@ body.dark-mode .book-card{background:#18243d}
     </div>
   </section>
 
+  <section id="myLessonsView" class="hidden">
+    <div class="row between">
+      <button class="btn alt" onclick="backToGrade()">← <span data-ar="العودة للصف" data-en="Back to grade">العودة للصف</span></button>
+      <span id="myLessonsUser" class="badge"></span>
+    </div>
+    <div class="card section">
+      <div class="row between">
+        <div>
+          <span class="badge">📚 واجهة دروسي</span>
+          <h2 id="myLessonsTitle" style="margin:6px 0 0">دروسي</h2>
+        </div>
+        <span id="myLessonsCount" class="badge">0 درس</span>
+      </div>
+      <p class="muted">دروسك مرتبة حسب المنهج. شاهد الدرس التعريفي المجاني، ثم فعّل اشتراكك للوصول لباقي المحتوى.</p>
+      <div id="myLessonsSubscription"></div>
+      <div class="lesson-tools">
+        <input id="lessonSearch" type="search" placeholder="🔎 ابحث عن درس بالاسم..." oninput="renderLessons()">
+        <button class="lesson-filter active" data-filter="all" onclick="setLessonFilter('all',this)">كل الدروس</button>
+        <button class="lesson-filter" data-filter="open" onclick="setLessonFilter('open',this)">المتاح</button>
+        <button class="lesson-filter" data-filter="done" onclick="setLessonFilter('done',this)">تم اجتيازه</button>
+      </div>
+      <div id="lessonList"></div>
+    </div>
+  </section>
+
   <section id="lessonView" class="hidden">
-    <button class="btn alt" onclick="backToGrade()">← <span data-ar="العودة للدروس" data-en="Back to lessons">العودة للدروس</span></button>
+    <button class="btn alt" onclick="openMyLessons()">← <span data-ar="العودة لدروسي" data-en="Back to my lessons">العودة لدروسي</span></button>
     <div class="card section"><h2 id="lessonTitle"></h2><p id="lessonDescription" class="muted"></p><video id="lessonVideo" class="video" controls controlsList="nodownload" disablePictureInPicture="false" playsinline oncontextmenu="return false;"></video><div class="row between"><span id="watchHint" class="muted small"></span><button class="btn" id="startExamBtn" onclick="openExam()" data-ar="ابدأ امتحان الدرس" data-en="Start lesson exam">ابدأ امتحان الدرس</button></div></div>
   </section>
 
   <section id="examView" class="hidden">
-    <button class="btn alt" onclick="backToGrade()">← <span data-ar="العودة للدروس" data-en="Back to lessons">العودة للدروس</span></button>
+    <button class="btn alt" onclick="openMyLessons()">← <span data-ar="العودة لدروسي" data-en="Back to my lessons">العودة لدروسي</span></button>
     <div class="card section"><h2 id="examTitle"></h2><p class="muted" data-ar="اختر إجابة واحدة لكل سؤال. بمجرد اختيارك سيتم تثبيت إجابتك ولن تستطيع تغييرها." data-en="Choose one answer for each question, then submit.">اختر إجابة واحدة لكل سؤال. بمجرد اختيارك سيتم تثبيت إجابتك ولن تستطيع تغييرها.</p><div id="examQuestions"></div>
       <button class="btn green" id="submitExamBtn" onclick="submitExam()" data-ar="تسليم الامتحان" data-en="Submit exam">تسليم الامتحان</button>
     </div>
@@ -486,7 +504,7 @@ async function upsertProgressCloud(record){
   if(error)throw error;
 }
 
-const views=["homeView","authView","gradeView","lessonView","examView","teacherView"];
+const views=["homeView","authView","gradeView","myLessonsView","lessonView","examView","teacherView"];
 function showView(id){
   if(id!=="lessonView")stopLessonPlayback();
   views.forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));
@@ -654,6 +672,14 @@ function updatePlatformInquiryLink(student){
   link.href="https://wa.me/201229638516?text="+encodeURIComponent(message);
 }
 
+function renderSubscriptionHtml(studentId){
+  const sub=activeSubscription(studentId);
+  if(sub){
+    return `<div class="notice ok">اشتراكك مفعل: ${sub.type==="term"?"اشتراك ترم — كل دروس الصف مفتوحة":"اشتراك شهري — حتى "+sub.lessonLimit+" حصص"} • ينتهي ${new Date(sub.expiresAt).toLocaleDateString("ar-EG")}</div>`;
+  }
+  return `<div class="sub-panel"><h3>🔒 أكمل رحلتك التعليمية معنا</h3><p>الدرس الأول تعريفي ومتاح مجاناً. للوصول إلى باقي الفيديوهات والامتحانات، اشترك الآن.</p><a class="btn goldbtn" target="_blank" rel="noopener" href="https://wa.me/201201317526?text=${encodeURIComponent("مرحباً، اريد الاشتراك في AlGawish Academy التعليمية")}">اشترك الآن عبر واتساب</a><p class="small">سيتم تفعيل الاشتراك بعد تأكيده من إدارة المنصة.</p></div>`;
+}
+
 async function openGrade(n){
   stopLessonPlayback();
   currentGrade=n;
@@ -665,13 +691,27 @@ async function openGrade(n){
   document.getElementById("currentUser").textContent=student.name;
   updatePlatformInquiryLink(student);
   document.getElementById("gradeTitle").textContent=gradeLabel(n);
+  document.getElementById("studentSubscription").innerHTML=renderSubscriptionHtml(student.id);
+  renderGradeDashboard(student);
+  renderStudentBooks(student);
+  showView("gradeView");
+}
+
+async function openMyLessons(){
+  stopLessonPlayback();
+  const session=currentSession();
+  if(!session||session.role!=="student"){showAuth();return}
+  await syncCloudData();
+  const student=getStudents().find(s=>s.id===session.studentId);
+  if(!student){logout();return}
+  document.getElementById("myLessonsUser").textContent=student.name;
+  document.getElementById("myLessonsTitle").textContent="دروسي — "+gradeLabel(currentGrade);
+  document.getElementById("myLessonsSubscription").innerHTML=renderSubscriptionHtml(student.id);
   activeLessonFilter="all";
   const search=document.getElementById("lessonSearch");if(search)search.value="";
   document.querySelectorAll(".lesson-filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
-  renderGradeDashboard(student);
   renderLessons();
-  renderStudentBooks(student);
-  showView("gradeView");
+  showView("myLessonsView");
 }
 
 function renderGradeDashboard(student){
@@ -697,14 +737,9 @@ function renderLessons(){
   const session=currentSession(),studentId=session?.studentId;
   const student=getStudents().find(s=>s.id===studentId);
   const list=getStudentGradeLessons(student,currentGrade);
+  const countBadge=document.getElementById("myLessonsCount");
+  if(countBadge)countBadge.textContent=list.length+" درس";
   const host=document.getElementById("lessonList");
-  const sub=activeSubscription(studentId);
-  const subBox=document.getElementById("studentSubscription");
-  if(sub){
-    subBox.innerHTML=`<div class="notice ok">اشتراكك مفعل: ${sub.type==="term"?"اشتراك ترم — كل دروس الصف مفتوحة":"اشتراك شهري — حتى "+sub.lessonLimit+" حصص"} • ينتهي ${new Date(sub.expiresAt).toLocaleDateString("ar-EG")}</div>`;
-  }else{
-    subBox.innerHTML=`<div class="sub-panel"><h3>🔒 أكمل رحلتك التعليمية معنا</h3><p>الدرس الأول تعريفي ومتاح مجاناً. للوصول إلى باقي الفيديوهات والامتحانات، اشترك الآن.</p><a class="btn goldbtn" target="_blank" rel="noopener" href="https://wa.me/201201317526?text=${encodeURIComponent("مرحباً، اريد الاشتراك في AlGawish Academy التعليمية")}">اشترك الآن عبر واتساب</a><p class="small">سيتم تفعيل الاشتراك بعد تأكيده من إدارة المنصة.</p></div>`;
-  }
   const search=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();
   const filtered=list.filter(l=>{
     const p=getProgress().find(x=>x.studentId===studentId&&x.lessonId===l.id);
@@ -725,6 +760,7 @@ function renderLessons(){
     return `<div class="lesson ${unlocked?"":"locked"}"><div><b>${i+1}. ${esc(l.title)}</b> <span class="badge">${lessonTypeLabel(l.lessonType)}</span><div class="muted small">${esc(l.description||"")}</div>${p && (p.examSubmitted || p.score>0)?`<div class="small">الدرجة: ${shownScore}% ${passed?'<span class="success">✓ مجتاز</span>':'<span class="dangertext">لم يجتز</span>'}</div>`:""}</div><div class="row">${passed?'<span class="badge">🏆 مكتمل</span>':!unlocked?'<span class="badge">🔒 مغلق</span>':""}<button class="btn ${unlocked?"":"alt"}" ${unlocked?"":"disabled"} onclick="openLesson('${l.id}')">${unlocked?(i===0?"الدرس التعريفي":"فتح الدرس"):"اشترك أو اجتتز السابق"}</button>${exam&&unlocked?`<button class="btn alt" onclick="openExamFor('${l.id}')">${p?.examSubmitted?"مراجعة الامتحان":"امتحان الدرس"}</button>`:""}</div></div>`;
   }).join("");
 }
+function backToGrade(){stopLessonPlayback();openGrade(currentGrade)}
 
 function getStorageFileUrl(path){
   if(path && supabaseClient){
@@ -746,8 +782,6 @@ function renderStudentBooks(student){
     return `<div class="book-card"><div><div class="row between"><span class="badge">PDF • ${lessonTypeLabel(b.lessonType)}</span><span class="small muted">${gradeLabel(b.grade)}</span></div><h3 style="margin:8px 0 4px">📘 ${esc(b.title)}</h3><p class="muted small" style="margin:0">${esc(b.description||"ملف PDF دراسي للمراجعة")}</p></div><div class="row">${url?`<a class="btn" href="${url}" target="_blank" rel="noopener">📖 فتح / تحميل PDF</a>`:'<span class="small dangertext">الرابط غير متاح</span>'}</div></div>`;
   }).join("")}</div>`;
 }
-
-function backToGrade(){stopLessonPlayback();openGrade(currentGrade)}
 
 async function openLesson(id){
   await syncCloudData();
@@ -809,7 +843,7 @@ async function openExamFor(lessonId){
     const score=record.lastScore??record.score??0;
     const result=document.getElementById("examFinalResult");
     result.classList.remove("hidden");
-    result.innerHTML=`<div class="exam-result-content"><h2>مراجعة نتيجتك السابقة</h2><div class="result-score">${score}%</div><p>تم حفظ نتيجتك. لا يمكن إعادة هذا الامتحان إلا بإذن المعلمة.</p><button class="btn alt" onclick="backToGrade()">العودة إلى الدروس</button></div>`;
+    result.innerHTML=`<div class="exam-result-content"><h2>مراجعة نتيجتك السابقة</h2><div class="result-score">${score}%</div><p>تم حفظ نتيجتك. لا يمكن إعادة هذا الامتحان إلا بإذن المعلمة.</p><button class="btn alt" onclick="openMyLessons()">العودة إلى دروسي</button></div>`;
   }
   showView("examView");
 }
@@ -865,7 +899,7 @@ async function submitExam(){
   const pass=score>=50||p.teacherUnlocked;
   const result=document.getElementById("examFinalResult");
   result.classList.remove("hidden");
-  result.innerHTML=`<div class="exam-result-content"><div class="result-icon">${pass?"🏆":"📚"}</div><h2>${pass?"أحسنت! اجتزت الامتحان":"حاول مرة أخرى، أنت تستطيع"}</h2><div class="result-score">${score}%</div><p>${pass?"نتيجتك 50% أو أكثر، وتم حفظ اجتيازك وفتح الدرس التالي.":"درجتك أقل من 50%."}</p>${cloudWarning}<div style="margin-top:16px"><button class="btn alt" onclick="backToGrade()">العودة إلى الدروس</button></div></div>`;
+  result.innerHTML=`<div class="exam-result-content"><div class="result-icon">${pass?"🏆":"📚"}</div><h2>${pass?"أحسنت! اجتزت الامتحان":"حاول مرة أخرى، أنت تستطيع"}</h2><div class="result-score">${score}%</div><p>${pass?"نتيجتك 50% أو أكثر، وتم حفظ اجتيازك وفتح الدرس التالي.":"درجتك أقل من 50%."}</p>${cloudWarning}<div style="margin-top:16px"><button class="btn alt" onclick="openMyLessons()">العودة إلى دروسي</button></div></div>`;
   document.getElementById("submitExamBtn").disabled=true;
   result.scrollIntoView({behavior:"smooth",block:"start"});
 }
