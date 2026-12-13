@@ -21,6 +21,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 .grade{cursor:pointer;position:relative;overflow:hidden;min-height:170px;transition:.2s}.grade:hover{transform:translateY(-5px);border-color:#b9c8fa;box-shadow:var(--glow)}.grade:after{content:"";position:absolute;left:18px;bottom:-34px;width:92px;height:92px;border:1px solid #315bd815;border-radius:26px;transform:rotate(28deg);box-shadow:0 0 0 12px #315bd808;pointer-events:none}.grade .n{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#edf2ff,#dce6ff);color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:bold}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
 .field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:bold;font-size:14px}.field input,.field select,.field textarea{width:100%;border:1px solid #d9e0ed;border-radius:13px;min-height:44px;padding:11px 12px;background:white;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #345bd21a}
+.password-wrap{position:relative;display:flex;align-items:center}.password-wrap input{padding-inline-end:46px}.eye-btn{position:absolute;inset-inline-end:8px;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;transition:background .15s ease,color .15s ease}.eye-btn:hover{background:#edf2ff;color:var(--blue)}
+body.dark-mode .eye-btn:hover{background:#202d47;color:#edf2ff}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{background:#edf1f8;color:#53627d;padding:9px 15px;border-radius:11px;font-weight:bold;transition:transform .18s ease,filter .18s ease,background .18s ease}.tab:hover{transform:translateY(-2px)}.tab.active{background:var(--navy);color:white}.hidden{display:none!important}
 .notice{padding:12px 15px;border-radius:12px;background:#fff6df;color:#805b13;margin:12px 0}.notice.error{background:#fff0f0;color:#a62d39}.notice.ok{background:#eaf8f1;color:#126b49}
 .badge{display:inline-block;border-radius:30px;padding:3px 10px;background:#edf1ff;color:var(--blue);font-size:12px;font-weight:bold}
@@ -115,7 +117,13 @@ body.dark-mode .book-card{background:#18243d}
       <div id="studentAuth">
         <div class="field"><label>اسم الطالب بالكامل</label><input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل"></div>
         <div class="field"><label>رقم الهاتف (11 رقمًا إنجليزيًا فقط)</label><input id="studentPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"></div>
-        <div class="field"><label>كلمة المرور</label><input id="studentPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل"></div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <div class="password-wrap">
+            <input id="studentPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل">
+            <button type="button" class="eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" title="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibility('studentPassword',this)">👁️</button>
+          </div>
+        </div>
         <div class="field"><label>المرحلة الدراسية</label><select id="studentStage" onchange="updateGradeChoices()"><option value="">اختر المرحلة</option><option value="prep">إعدادي</option><option value="sec">ثانوي</option></select></div>
         <div class="field"><label>الصف الدراسي</label><select id="studentGrade" onchange="updateSchoolTypeVisibility()"><option value="">اختر المرحلة أولاً</option></select></div>
         <div class="field hidden" id="schoolTypeField">
@@ -130,7 +138,13 @@ body.dark-mode .book-card{background:#18243d}
       </div>
       <div id="teacherAuth" class="hidden">
         <div class="notice">🔐 <span data-ar="هذه المنطقة مخصصة للمدرس فقط." data-en="Teacher access only.">هذه المنطقة مخصصة للمدرس فقط.</span></div>
-        <div class="field"><label data-ar="كلمة مرور المدرس" data-en="Teacher password">كلمة مرور المدرس</label><input id="teacherPassword" type="password" placeholder="••••••••••"></div>
+        <div class="field">
+          <label data-ar="كلمة مرور المدرس" data-en="Teacher password">كلمة مرور المدرس</label>
+          <div class="password-wrap">
+            <input id="teacherPassword" type="password" placeholder="••••••••••">
+            <button type="button" class="eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" title="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibility('teacherPassword',this)">👁️</button>
+          </div>
+        </div>
         <button class="btn dark" onclick="teacherLogin()" data-ar="دخول لوحة المدرس" data-en="Open teacher dashboard">دخول لوحة المدرس</button>
       </div>
       <div id="authMessage"></div>
@@ -347,6 +361,13 @@ function currentSession(){return readDB(DB_KEYS.session,null)}
 function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)el.innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:""}
 function sanitizePhone(phone){return String(phone||"").replace(/[^0-9]/g,"").slice(0,11)}
 function phoneToAuthEmail(phone){const clean=sanitizePhone(phone);return clean?`student.${clean}@gmail.com`:""}
+function togglePasswordVisibility(inputId, btn){
+  const input=document.getElementById(inputId);
+  if(!input)return;
+  const show=input.type==="password";
+  input.type=show?"text":"password";
+  if(btn)btn.textContent=show?"🙈":"👁️";
+}
 
 function stopLessonPlayback(){
   const video=document.getElementById("lessonVideo");
