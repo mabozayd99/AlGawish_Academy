@@ -188,7 +188,7 @@ body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
 
   <section id="lessonView" class="hidden">
     <button class="btn alt" onclick="backToGrade()">← <span data-ar="العودة للدروس" data-en="Back to lessons">العودة للدروس</span></button>
-    <div class="card section"><h2 id="lessonTitle"></h2><p id="lessonDescription" class="muted"></p><video id="lessonVideo" class="video" controls playsinline></video><div class="row between"><span id="watchHint" class="muted small"></span><button class="btn" id="startExamBtn" onclick="openExam()" data-ar="ابدأ امتحان الدرس" data-en="Start lesson exam">ابدأ امتحان الدرس</button></div></div>
+    <div class="card section"><h2 id="lessonTitle"></h2><p id="lessonDescription" class="muted"></p><video id="lessonVideo" class="video" controls controlsList="nodownload noplaybackrate" disablePictureInPicture="false" playsinline oncontextmenu="return false;"></video><div class="row between"><span id="watchHint" class="muted small"></span><button class="btn" id="startExamBtn" onclick="openExam()" data-ar="ابدأ امتحان الدرس" data-en="Start lesson exam">ابدأ امتحان الدرس</button></div></div>
   </section>
 
   <section id="examView" class="hidden">
@@ -276,6 +276,22 @@ function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)
 function sanitizePhone(phone){return String(phone||"").replace(/[^0-9]/g,"").slice(0,11)}
 function phoneToAuthEmail(phone){const clean=sanitizePhone(phone);return clean?`student.${clean}@gmail.com`:""}
 
+/* إيقاف الفيديو والصوت فوراً عند الخروج من الدرس أو إخفاء الصفحة */
+function stopLessonPlayback(){
+  const video=document.getElementById("lessonVideo");
+  if(!video)return;
+  try{
+    if(document.pictureInPictureElement === video && document.exitPictureInPicture){
+      document.exitPictureInPicture().catch(()=>{});
+    }
+  }catch(e){}
+  try{video.pause()}catch(e){}
+  try{video.currentTime=0}catch(e){}
+  video.removeAttribute("src");
+  video.load();
+  video.classList.add("hidden");
+}
+
 function isLessonLanguageAllowed(grade){
   return ["prep1","prep2","prep3","sec1"].includes(grade);
 }
@@ -283,18 +299,16 @@ function updateNewLessonTypeOptions(){
   const grade=document.getElementById("newGrade")?.value||"prep1";
   const select=document.getElementById("newLessonType");
   if(!select)return;
-  const allowLang=isLessonLanguageAllowed(grade);
-  if(allowLang){
+  if(isLessonLanguageAllowed(grade)){
     select.innerHTML='<option value="general">عربي</option><option value="language">لغات</option>';
   }else{
     select.innerHTML='<option value="general">عربي</option>';
     select.value="general";
   }
 }
-function lessonTypeLabel(type){
-  return type==="language"?"لغات":"عربي";
-}
+function lessonTypeLabel(type){return type==="language"?"لغات":"عربي"}
 
+/* مزامنة الطلاب والدروس والامتحانات والاشتراكات والدرجات مع Supabase لكل الأجهزة */
 async function syncCloudData(){
   if(!supabaseClient)return;
   try{
@@ -347,11 +361,61 @@ async function syncCloudData(){
         cancelled:!!r.cancelled
       })));
     }
+
+    const {data:cloudProgress,error:pErr}=await supabaseClient.from("progress").select("*");
+    if(!pErr && Array.isArray(cloudProgress)){
+      const localProgress=getProgress();
+      const merged=cloudProgress.map(r=>{
+        const existing=localProgress.find(x=>x.studentId===r.student_id&&x.lessonId===r.lesson_id);
+        return {
+          id:r.id||`${r.student_id}_${r.lesson_id}`,
+          studentId:r.student_id,
+          lessonId:r.lesson_id,
+          score:Number(r.score)||0,
+          lastScore:Number(r.last_score ?? r.score) || 0,
+          teacherUnlocked:!!r.teacher_unlocked,
+          allowRetake:!!r.allow_retake,
+          examSubmitted:!!r.exam_submitted,
+          attempts:Number(r.attempts)||0,
+          savedAnswers:Array.isArray(r.saved_answers)?r.saved_answers:(existing?.savedAnswers||[]),
+          updatedAt:r.updated_at||new Date().toISOString()
+        };
+      });
+      localProgress.forEach(lp=>{
+        if(!merged.some(m=>m.studentId===lp.studentId&&m.lessonId===lp.lessonId)){
+          merged.push(lp);
+        }
+      });
+      saveProgress(merged);
+    }
   }catch(e){}
 }
 
+async function upsertProgressCloud(record){
+  if(!supabaseClient || !record)return;
+  const row={
+    id:record.id||`${record.studentId}_${record.lessonId}`,
+    student_id:record.studentId,
+    lesson_id:record.lessonId,
+    score:Number(record.score)||0,
+    last_score:Number(record.lastScore ?? record.score) || 0,
+    teacher_unlocked:!!record.teacherUnlocked,
+    allow_retake:!!record.allowRetake,
+    exam_submitted:!!record.examSubmitted,
+    attempts:Number(record.attempts)||0,
+    saved_answers:Array.isArray(record.savedAnswers)?record.savedAnswers:[],
+    updated_at:record.updatedAt||new Date().toISOString()
+  };
+  const {error}=await supabaseClient.from("progress").upsert(row,{onConflict:"student_id,lesson_id"});
+  if(error)throw error;
+}
+
 const views=["homeView","authView","gradeView","lessonView","examView","teacherView"];
-function showView(id){views.forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));window.scrollTo({top:0,behavior:"smooth"})}
+function showView(id){
+  if(id!=="lessonView")stopLessonPlayback();
+  views.forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 function goHome(){showView("homeView")}
 function showAuth(){showView("authView")}
 function setAuthMode(mode){
@@ -460,6 +524,7 @@ function teacherLogin(){
   showView("teacherView");
 }
 async function logout(){
+  stopLessonPlayback();
   try{if(supabaseClient)await supabaseClient.auth.signOut()}catch(e){}
   localStorage.removeItem(DB_KEYS.session);
   goHome();
@@ -508,6 +573,7 @@ function updatePlatformInquiryLink(student){
 }
 
 async function openGrade(n){
+  stopLessonPlayback();
   currentGrade=n;
   const session=currentSession();
   if(!session||session.role!=="student"){showAuth();return}
@@ -529,7 +595,7 @@ function renderGradeDashboard(student){
   const lessons=getStudentGradeLessons(student,currentGrade);
   const records=getProgress().filter(p=>p.studentId===student.id&&lessons.some(l=>l.id===p.lessonId));
   const passed=records.filter(p=>p.score>=50||p.teacherUnlocked).length;
-  const scores=records.filter(p=>typeof (p.lastScore??p.score)==="number").map(p=>p.lastScore??p.score);
+  const scores=records.filter(p=>p.examSubmitted && typeof (p.lastScore??p.score)==="number").map(p=>p.lastScore??p.score);
   const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null;
   const percent=lessons.length?Math.round((passed/lessons.length)*100):0;
   document.getElementById("dashboardGreeting").textContent=`أهلاً ${student.name}، مستعد تحقق إنجاز جديد؟`;
@@ -572,10 +638,11 @@ function renderLessons(){
     const p=getProgress().find(x=>x.studentId===studentId&&x.lessonId===l.id);
     const exam=getExams().find(e=>e.lessonId===l.id);
     const passed=!!(p&&(p.score>=50||p.teacherUnlocked));
-    return `<div class="lesson ${unlocked?"":"locked"}"><div><b>${i+1}. ${esc(l.title)}</b> <span class="badge">${lessonTypeLabel(l.lessonType)}</span><div class="muted small">${esc(l.description||"")}</div>${p?`<div class="small">أفضل نتيجة: ${p.score}% ${passed?'<span class="success">✓ اجتاز</span>':'<span class="dangertext">لم يجتز</span>'}</div>`:""}</div><div class="row">${passed?'<span class="badge">🏆 مكتمل</span>':!unlocked?'<span class="badge">🔒 مغلق</span>':""}<button class="btn ${unlocked?"":"alt"}" ${unlocked?"":"disabled"} onclick="openLesson('${l.id}')">${unlocked?(i===0?"الدرس التعريفي":"فتح الدرس"):"اشترك أو اجتتز السابق"}</button>${exam&&unlocked?`<button class="btn alt" onclick="openExamFor('${l.id}')">${p?.examSubmitted?"مراجعة الامتحان":"امتحان الدرس"}</button>`:""}</div></div>`;
+    const shownScore=p?.lastScore ?? p?.score;
+    return `<div class="lesson ${unlocked?"":"locked"}"><div><b>${i+1}. ${esc(l.title)}</b> <span class="badge">${lessonTypeLabel(l.lessonType)}</span><div class="muted small">${esc(l.description||"")}</div>${p && (p.examSubmitted || p.score>0)?`<div class="small">الدرجة: ${shownScore}% ${passed?'<span class="success">✓ مجتاز</span>':'<span class="dangertext">لم يجتز</span>'}</div>`:""}</div><div class="row">${passed?'<span class="badge">🏆 مكتمل</span>':!unlocked?'<span class="badge">🔒 مغلق</span>':""}<button class="btn ${unlocked?"":"alt"}" ${unlocked?"":"disabled"} onclick="openLesson('${l.id}')">${unlocked?(i===0?"الدرس التعريفي":"فتح الدرس"):"اشترك أو اجتتز السابق"}</button>${exam&&unlocked?`<button class="btn alt" onclick="openExamFor('${l.id}')">${p?.examSubmitted?"مراجعة الامتحان":"امتحان الدرس"}</button>`:""}</div></div>`;
   }).join("");
 }
-function backToGrade(){openGrade(currentGrade)}
+function backToGrade(){stopLessonPlayback();openGrade(currentGrade)}
 
 function getLessonVideoUrl(lesson){
   if(lesson?.videoPath && supabaseClient){
@@ -599,9 +666,7 @@ async function openLesson(id){
     video.src=url;
     video.classList.remove("hidden");
   }else{
-    video.removeAttribute("src");
-    video.load();
-    video.classList.add("hidden");
+    stopLessonPlayback();
   }
   const exam=getExams().find(e=>e.lessonId===id);
   document.getElementById("startExamBtn").disabled=!exam;
@@ -610,21 +675,45 @@ async function openLesson(id){
 }
 
 function openExam(){openExamFor(currentLessonId)}
-function openExamFor(lessonId){
+async function openExamFor(lessonId){
+  stopLessonPlayback();
+  await syncCloudData();
   const exam=getExams().find(e=>e.lessonId===lessonId);
   if(!exam){alert("لا يوجد امتحان لهذا الدرس بعد.");return}
   const session=currentSession();
   const lesson=getLessons().find(l=>l.id===lessonId);
   if(!isUnlocked(session?.studentId,lesson)){alert("الدرس مغلق.");return}
   currentLessonId=lessonId;currentExam=exam;
-  document.getElementById("examTitle").textContent=exam.title;
+  const progress=getProgress();
+  let record=progress.find(x=>x.studentId===session.studentId&&x.lessonId===lessonId);
+  const reviewOnly=!!(record?.examSubmitted && !record?.allowRetake);
+  if(record?.allowRetake){
+    record.allowRetake=false;record.examSubmitted=false;record.savedAnswers=[];
+    saveProgress(progress);
+    try{await upsertProgressCloud(record)}catch(e){}
+  }
+  document.getElementById("examTitle").textContent=exam.title+(reviewOnly?" — مراجعة المحاولة السابقة":"");
   document.getElementById("examFinalResult").innerHTML="";
   document.getElementById("examFinalResult").classList.add("hidden");
+  document.getElementById("submitExamBtn").classList.toggle("hidden",reviewOnly);
   document.getElementById("submitExamBtn").disabled=false;
   examLockedAnswers={};
-  document.getElementById("examQuestions").innerHTML=exam.questions.map((q,i)=>
-    `<div class="question" id="question_${i}"><b>${i+1}. ${esc(q.text)}</b><div class="answer-feedback" id="feedback_${i}" aria-live="polite"></div>${q.options.map((o,j)=>`<label class="option" id="option_${i}_${j}"><input type="radio" name="answer_${i}" value="${j}" onchange="lockExamAnswer(${i},${j})"> ${esc(o)}</label>`).join("")}</div>`
-  ).join("");
+  const saved=reviewOnly?(record.savedAnswers||[]):[];
+  document.getElementById("examQuestions").innerHTML=exam.questions.map((q,i)=>{
+    const selected=Number(saved[i]);const correct=Number(q.answer);
+    if(reviewOnly){
+      const chosen=Number.isInteger(selected)?selected:-1;
+      const feedback=chosen===correct?'<div class="answer-feedback feedback-correct">✓ إجابتك صحيحة.</div>':`<div class="answer-feedback feedback-wrong">✗ إجابتك خاطئة. الإجابة الصحيحة: ${esc(q.options[correct])}</div>`;
+      return `<div class="question"><b>${i+1}. ${esc(q.text)}</b>${feedback}${q.options.map((o,j)=>`<div class="option ${j===correct?"answer-correct":""} ${j===chosen&&chosen!==correct?"answer-wrong":""}">${esc(o)} ${j===chosen?"— إجابتك":""}</div>`).join("")}</div>`;
+    }
+    return `<div class="question" id="question_${i}"><b>${i+1}. ${esc(q.text)}</b><div class="answer-feedback" id="feedback_${i}" aria-live="polite"></div>${q.options.map((o,j)=>`<label class="option" id="option_${i}_${j}"><input type="radio" name="answer_${i}" value="${j}" onchange="lockExamAnswer(${i},${j})"> ${esc(o)}</label>`).join("")}</div>`;
+  }).join("");
+  if(reviewOnly){
+    const score=record.lastScore??record.score??0;
+    const result=document.getElementById("examFinalResult");
+    result.classList.remove("hidden");
+    result.innerHTML=`<div class="exam-result-content"><h2>مراجعة نتيجتك السابقة</h2><div class="result-score">${score}%</div><p>تم حفظ نتيجتك. لا يمكن إعادة هذا الامتحان إلا بإذن المعلمة.</p><button class="btn alt" onclick="backToGrade()">العودة إلى الدروس</button></div>`;
+  }
   showView("examView");
 }
 function lockExamAnswer(questionIndex, selectedIndex){
@@ -647,7 +736,7 @@ function lockExamAnswer(questionIndex, selectedIndex){
     feedback.className="answer-feedback "+(selectedIndex===correctIndex?"feedback-correct":"feedback-wrong");
   }
 }
-function submitExam(){
+async function submitExam(){
   if(!currentExam)return;
   const session=currentSession();
   if(!session || session.role!=="student"){alert("هذه العملية متاحة للطالب المسجل فقط.");return}
@@ -659,14 +748,29 @@ function submitExam(){
   const score=total?Math.round(correct/total*100):0;
   const studentId=session.studentId;
   const progress=getProgress();let p=progress.find(x=>x.studentId===studentId&&x.lessonId===currentLessonId);
-  if(!p){p={studentId,lessonId:currentLessonId,score:0,teacherUnlocked:false,attempts:0};progress.push(p)}
-  p.score=Math.max(p.score,score);p.lastScore=score;p.savedAnswers=answers.slice();p.examSubmitted=true;p.allowRetake=false;p.attempts=(p.attempts||0)+1;p.updatedAt=new Date().toISOString();
+  if(!p){p={id:`${studentId}_${currentLessonId}`,studentId,lessonId:currentLessonId,score:0,teacherUnlocked:false,attempts:0};progress.push(p)}
+  p.score=Math.max(Number(p.score)||0,score);
+  p.lastScore=score;
+  p.savedAnswers=answers.slice();
+  p.examSubmitted=true;
+  p.allowRetake=false;
+  p.attempts=(Number(p.attempts)||0)+1;
+  p.updatedAt=new Date().toISOString();
   saveProgress(progress);
+
+  let cloudWarning="";
+  try{
+    await upsertProgressCloud(p);
+  }catch(e){
+    cloudWarning=`<div class="notice error">تنبيه: تم الحفظ محلياً لكن تعذر مزامنة الدرجة سحابياً: ${esc(e?.message||"تحقق من جدول progress في Supabase")}</div>`;
+  }
+
   const pass=score>=50||p.teacherUnlocked;
   const result=document.getElementById("examFinalResult");
   result.classList.remove("hidden");
-  result.innerHTML=`<div class="exam-result-content"><div class="result-icon">${pass?"🏆":"📚"}</div><h2>${pass?"أحسنت! اجتزت الامتحان":"حاول مرة أخرى، أنت تستطيع"}</h2><div class="result-score">${score}%</div><p>${pass?"نتيجتك 50% أو أكثر، وتم فتح الدرس التالي.":"درجتك أقل من 50%."}</p><div style="margin-top:16px"><button class="btn alt" onclick="backToGrade()">العودة إلى الدروس</button></div></div>`;
+  result.innerHTML=`<div class="exam-result-content"><div class="result-icon">${pass?"🏆":"📚"}</div><h2>${pass?"أحسنت! اجتزت الامتحان":"حاول مرة أخرى، أنت تستطيع"}</h2><div class="result-score">${score}%</div><p>${pass?"نتيجتك 50% أو أكثر، وتم حفظ اجتيازك وفتح الدرس التالي.":"درجتك أقل من 50%."}</p>${cloudWarning}<div style="margin-top:16px"><button class="btn alt" onclick="backToGrade()">العودة إلى الدروس</button></div></div>`;
   document.getElementById("submitExamBtn").disabled=true;
+  result.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function teacherTab(tab,button){
@@ -683,7 +787,7 @@ async function refreshTeacherPanel(){
 function renderTeacherStats(){
   const host=document.getElementById("teacherStats");if(!host)return;
   const students=getStudents(),lessons=getLessons(),exams=getExams(),progress=getProgress();
-  const passed=progress.filter(p=>p.examSubmitted&&(p.lastScore??p.score)>=50).length;
+  const passed=progress.filter(p=>p.examSubmitted && (p.lastScore??p.score)>=50).length;
   host.innerHTML=[["👩‍🎓",students.length,"إجمالي الطلاب"],["🎥",lessons.length,"الدروس المضافة"],["📝",exams.length,"الامتحانات"],["⭐",passed,"امتحانات مجتازة"]].map(x=>`<div class="teacher-stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join("");
 }
 
@@ -800,7 +904,7 @@ async function saveExam(){
 }
 
 function renderStudentsTable(){
-  const allStudents=getStudents(),host=document.getElementById("studentsTable");
+  const allStudents=getStudents(),lessons=getLessons(),progress=getProgress(),host=document.getElementById("studentsTable");
   if(!allStudents.length){host.innerHTML='<div class="empty">لم يسجل أي طالب حتى الآن.</div>';return}
   const q=(document.getElementById("studentAdminSearch")?.value||"").trim().toLowerCase();
   const students=allStudents.filter(s=>(s.name+" "+(s.phone||s.identity||"")+" "+gradeLabel(s.grade)).toLowerCase().includes(q));
@@ -812,7 +916,12 @@ function renderStudentsTable(){
     const details=active?(sub.type==="month"?` — ${sub.lessonLimit} حصص`:` — حتى ${new Date(sub.expiresAt).toLocaleDateString("ar-EG")}`):"";
     return `<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(s.phone||s.identity)}</td><td>${gradeLabel(s.grade)}</td><td>${status}${details}</td><td><button class="btn goldbtn" onclick="grantSubscription('${s.id}')">تفعيل / تغيير الاشتراك</button> ${active?`<button class="btn red" onclick="cancelSubscription('${s.id}')">إلغاء الاشتراك</button>`:""}</td></tr>`;
   });
-  host.innerHTML=`<div class="tablewrap"><table><thead><tr><th>الطالب</th><th>رقم الهاتف</th><th>الصف</th><th>حالة الاشتراك</th><th>إدارة الاشتراك</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  const gradeRows=students.flatMap(s=>getStudentGradeLessons(s,s.grade).map(l=>{
+    const p=progress.find(x=>x.studentId===s.id&&x.lessonId===l.id);
+    const passed=!!(p&&(p.score>=50||p.teacherUnlocked));
+    return `<tr><td>${esc(s.name)}</td><td>${esc(l.title)}</td><td>${p && (p.examSubmitted || p.score>0)?(p.lastScore??p.score)+"%":"لم يمتحن"}</td><td>${p?.teacherUnlocked?"مفتوح بواسطة المدرس":passed?"مجتاز":"غير مكتمل"}</td><td><button class="btn alt" onclick="editStudentScore('${s.id}','${l.id}')">تعديل الدرجة</button> <button class="btn green" onclick="teacherUnlock('${s.id}','${l.id}')">فتح الدرس</button> <button class="btn" onclick="allowRetake('${s.id}','${l.id}')">إعادة الامتحان</button></td></tr>`;
+  }));
+  host.innerHTML=`<h3>إدارة اشتراكات الطلاب</h3><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>رقم الهاتف</th><th>الصف</th><th>حالة الاشتراك</th><th>إدارة الاشتراك</th></tr></thead><tbody>${rows.join("")}</tbody></table></div><hr><h3>متابعة الدرجات والامتحانات المجتازة</h3><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${gradeRows.join("")}</tbody></table></div>`;
 }
 
 async function grantSubscription(studentId){
@@ -849,6 +958,41 @@ async function cancelSubscription(studentId){
   alert("تم إلغاء الاشتراك.");
 }
 
+async function editStudentScore(studentId,lessonId){
+  if(currentSession()?.role!=="teacher"){alert("هذه الصلاحية للمدرس فقط.");return}
+  const p=getProgress();let item=p.find(x=>x.studentId===studentId&&x.lessonId===lessonId);
+  const current=item?.score??0;const value=prompt("اكتب الدرجة الجديدة من 0 إلى 100:",current);
+  if(value===null)return;const score=Number(value);
+  if(!Number.isFinite(score)||score<0||score>100){alert("الدرجة يجب أن تكون بين 0 و100.");return}
+  if(!item){item={id:`${studentId}_${lessonId}`,studentId,lessonId,score,attempts:0,teacherUnlocked:false};p.push(item)}
+  item.score=score;item.lastScore=score;item.examSubmitted=true;item.updatedAt=new Date().toISOString();
+  saveProgress(p);
+  try{await upsertProgressCloud(item)}catch(e){alert("تم التعديل محلياً لكن تعذر المزامنة سحابياً: "+(e?.message||""))}
+  renderStudentsTable();
+}
+
+async function teacherUnlock(studentId,lessonId){
+  if(currentSession()?.role!=="teacher"){alert("هذه الصلاحية للمدرس فقط.");return}
+  const p=getProgress();let item=p.find(x=>x.studentId===studentId&&x.lessonId===lessonId);
+  if(!item){item={id:`${studentId}_${lessonId}`,studentId,lessonId,score:0,attempts:0,teacherUnlocked:true};p.push(item)}else item.teacherUnlocked=true;
+  item.updatedAt=new Date().toISOString();
+  saveProgress(p);
+  try{await upsertProgressCloud(item)}catch(e){alert("تم الفتح محلياً لكن تعذر المزامنة سحابياً: "+(e?.message||""))}
+  renderStudentsTable();
+  alert("تم فتح الدرس لهذا الطالب.");
+}
+
+async function allowRetake(studentId,lessonId){
+  if(currentSession()?.role!=="teacher"){alert("هذه الصلاحية للمدرس فقط.");return}
+  const p=getProgress();let item=p.find(x=>x.studentId===studentId&&x.lessonId===lessonId);
+  if(!item){item={id:`${studentId}_${lessonId}`,studentId,lessonId,score:0,attempts:0,teacherUnlocked:false};p.push(item)}
+  item.allowRetake=true;item.teacherUnlocked=true;item.updatedAt=new Date().toISOString();
+  saveProgress(p);
+  try{await upsertProgressCloud(item)}catch(e){alert("تم السماح محلياً لكن تعذر المزامنة سحابياً: "+(e?.message||""))}
+  renderStudentsTable();
+  alert("تم السماح للطالب بإعادة الامتحان وفتح الدرس.");
+}
+
 function toggleTheme(){
   document.body.classList.toggle("dark-mode");
   const dark=document.body.classList.contains("dark-mode");
@@ -867,6 +1011,15 @@ function toggleLanguage(){
   document.getElementById("langBtn").textContent=language==="ar"?"English":"العربية";
   document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=el.getAttribute("data-"+language));
 }
+
+window.addEventListener("pagehide",stopLessonPlayback);
+window.addEventListener("beforeunload",stopLessonPlayback);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden && !document.getElementById("lessonView")?.classList.contains("hidden")){
+    const v=document.getElementById("lessonVideo");
+    if(v && document.pictureInPictureElement !== v)try{v.pause()}catch(e){}
+  }
+});
 
 document.getElementById("year").textContent=new Date().getFullYear();
 loadTheme();
