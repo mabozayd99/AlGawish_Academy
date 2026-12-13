@@ -15,7 +15,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 .hero:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;border:1px solid #ffffff24;right:-80px;top:-110px;box-shadow:0 0 0 28px #ffffff09,0 0 0 58px #ffffff06}
 .hero:after{content:"ENGLISH";position:absolute;left:-8px;bottom:-35px;font-size:78px;font-weight:900;color:#ffffff0c;direction:ltr;pointer-events:none}
 .gold{color:var(--gold);font-weight:bold}.hero h1{font-size:clamp(27px,5vw,46px);margin:8px 0}.hero p{color:#dce5ff;max-width:720px}
-.btn{background:var(--blue);color:#fff;padding:11px 18px;border-radius:13px;min-height:42px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .18s ease,filter .18s ease,background .18s ease}.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}.btn.alt{background:#edf1ff;color:var(--blue)}.btn.dark{background:var(--navy)}.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.goldbtn{background:var(--gold);color:#34250b}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn{background:var(--blue);color:#fff;padding:11px 18px;border-radius:13px;min-height:42px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .18s ease,filter .18s ease,background .18s ease}.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}.btn.alt{background:#edf1ff;color:var(--blue)}.btn.dark{background:var(--navy)}.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.goldbtn{background:var(--gold);color:#34250b}.btn:disabled{opacity:.5;cursor:not-allowed}
 .card{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:21px;box-shadow:0 8px 28px rgba(24,45,92,.055);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.card:hover{box-shadow:var(--glow)}
 .section{margin-top:23px}.section h2{margin:0 0 7px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:17px}
 .grade{cursor:pointer;position:relative;overflow:hidden;min-height:170px;transition:.2s}.grade:hover{transform:translateY(-5px);border-color:#b9c8fa;box-shadow:var(--glow)}.grade:after{content:"";position:absolute;left:18px;bottom:-34px;width:92px;height:92px;border:1px solid #315bd815;border-radius:26px;transform:rotate(28deg);box-shadow:0 0 0 12px #315bd808;pointer-events:none}.grade .n{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#edf2ff,#dce6ff);color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:bold}
@@ -71,6 +71,9 @@ body.dark-mode .mini-tag{background:#26395f;color:#cbd8ff}
 .admin-actions{display:flex;gap:7px;flex-wrap:wrap}.admin-actions .btn{padding:8px 12px;font-size:13px}
 .teacher-section-title{display:flex;align-items:center;gap:9px;margin:0 0 8px}.teacher-section-title:before{content:"";width:5px;height:24px;border-radius:9px;background:var(--gold)}
 body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.book-card{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--white);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+body.dark-mode .book-card{background:#18243d}
 @media(max-width:760px){.teacher-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{position:static;align-items:flex-start}.teacher-admin-hero{padding:18px}}
 @media(max-width:650px){.wrap{padding:13px}.hero{padding:24px}.brand h2{font-size:16px}.lesson{align-items:flex-start;flex-direction:column}.hero:after{font-size:45px}.inquiry-btn{width:100%;min-width:0}.dashboard-grid{grid-template-columns:1fr 1fr}.student-dashboard{padding:16px}.student-dashboard:after{width:100px;height:100px;left:12px;top:-24px}.dashboard-stat:last-child{grid-column:1/-1}.student-shortcuts{align-items:stretch}.student-shortcuts .btn{width:100%}.student-shortcuts-note{width:100%;text-align:center}.lesson-tools{top:8px}}
 @media(max-width:430px){.teacher-stat-grid{gap:8px}.teacher-stat{padding:12px}.teacher-stat b{font-size:22px}}
@@ -184,11 +187,17 @@ body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
       </div>
       <div id="lessonList"></div>
     </div>
+
+    <div class="card section">
+      <div class="row between"><h2>📕 الكتب والمذكرات الدراسية (PDF)</h2><span class="badge">مواد المراجعة</span></div>
+      <p class="muted">الكتب والملازم المرفوعة لصفك الدراسي جاهزة للفتح أو التحميل.</p>
+      <div id="studentBookList"></div>
+    </div>
   </section>
 
   <section id="lessonView" class="hidden">
     <button class="btn alt" onclick="backToGrade()">← <span data-ar="العودة للدروس" data-en="Back to lessons">العودة للدروس</span></button>
-    <div class="card section"><h2 id="lessonTitle"></h2><p id="lessonDescription" class="muted"></p><video id="lessonVideo" class="video" controls controlsList="nodownload noplaybackrate" disablePictureInPicture="false" playsinline oncontextmenu="return false;"></video><div class="row between"><span id="watchHint" class="muted small"></span><button class="btn" id="startExamBtn" onclick="openExam()" data-ar="ابدأ امتحان الدرس" data-en="Start lesson exam">ابدأ امتحان الدرس</button></div></div>
+    <div class="card section"><h2 id="lessonTitle"></h2><p id="lessonDescription" class="muted"></p><video id="lessonVideo" class="video" controls controlsList="nodownload" disablePictureInPicture="false" playsinline oncontextmenu="return false;"></video><div class="row between"><span id="watchHint" class="muted small"></span><button class="btn" id="startExamBtn" onclick="openExam()" data-ar="ابدأ امتحان الدرس" data-en="Start lesson exam">ابدأ امتحان الدرس</button></div></div>
   </section>
 
   <section id="examView" class="hidden">
@@ -200,9 +209,15 @@ body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
   </section>
 
   <section id="teacherView" class="hidden">
-    <div class="teacher-admin-hero"><div class="gold">MERVAT ALGAWISH • TEACHER SPACE</div><h1 data-ar="أهلاً بكِ في لوحة المعلمة" data-en="Welcome to your teacher dashboard">أهلاً بكِ في لوحة المعلمة</h1><p>كل أدوات إدارة الأكاديمية والطلاب في مكان واحد وبخطوات بسيطة.</p><div class="row" style="margin-top:14px"><button class="btn goldbtn" onclick="logout()" data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</button><button class="btn alt" onclick="teacherTab('students',document.querySelectorAll('#teacherView .tab')[2])">متابعة الطلاب</button></div></div>
+    <div class="teacher-admin-hero"><div class="gold">MERVAT ALGAWISH • TEACHER SPACE</div><h1 data-ar="أهلاً بكِ في لوحة المعلمة" data-en="Welcome to your teacher dashboard">أهلاً بكِ في لوحة المعلمة</h1><p>كل أدوات إدارة الأكاديمية والطلاب في مكان واحد وبخطوات بسيطة.</p><div class="row" style="margin-top:14px"><button class="btn goldbtn" onclick="logout()" data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</button><button class="btn alt" onclick="teacherTab('students',document.querySelectorAll('#teacherView .tab')[3])">متابعة الطلاب</button></div></div>
     <div class="teacher-stat-grid" id="teacherStats"></div>
-    <div class="tabs"><button class="tab active" onclick="teacherTab('content',this)" data-ar="إدارة الدروس" data-en="Lessons">إدارة الدروس</button><button class="tab" onclick="teacherTab('exam',this)" data-ar="إنشاء امتحان" data-en="Create exam">إنشاء امتحان</button><button class="tab" onclick="teacherTab('students',this)" data-ar="الطلاب والدرجات" data-en="Students & grades">الطلاب والدرجات</button></div>
+    <div class="tabs">
+      <button class="tab active" onclick="teacherTab('content',this)" data-ar="إدارة الدروس" data-en="Lessons">إدارة الدروس</button>
+      <button class="tab" onclick="teacherTab('books',this)">الكتب والملفات PDF</button>
+      <button class="tab" onclick="teacherTab('exam',this)" data-ar="إنشاء امتحان" data-en="Create exam">إنشاء امتحان</button>
+      <button class="tab" onclick="teacherTab('students',this)" data-ar="الطلاب والدرجات" data-en="Students & grades">الطلاب والدرجات</button>
+    </div>
+
     <div id="teacherContent" class="card">
       <h2 data-ar="إضافة درس جديد" data-en="Add a lesson">إضافة درس جديد</h2>
       <div class="grid">
@@ -235,12 +250,50 @@ body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
       <button class="btn" id="saveLessonBtn" onclick="addLesson()" data-ar="حفظ الدرس والفيديو" data-en="Save lesson and video">حفظ الدرس والفيديو</button><div id="lessonAdminMessage"></div><hr>
       <h3 class="teacher-section-title" data-ar="الدروس المضافة" data-en="Added lessons">الدروس المضافة</h3><div class="field"><input id="adminLessonSearch" type="search" placeholder="ابحث عن درس أو صف..." oninput="renderAdminLessons()"></div><div id="adminLessonList"></div>
     </div>
+
+    <div id="teacherBooks" class="card hidden">
+      <h2>📕 رفع كتاب أو مذكرة PDF</h2>
+      <div class="grid">
+        <div class="field">
+          <label>الصف الدراسي</label>
+          <select id="newBookGrade" onchange="updateNewBookTypeOptions()">
+            <option value="prep1">أولى إعدادي</option>
+            <option value="prep2">تانية إعدادي</option>
+            <option value="prep3">تالتة إعدادي</option>
+            <option value="sec1">أولى ثانوي</option>
+            <option value="sec2">تانية ثانوي</option>
+            <option value="sec3">تالتة ثانوي</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>نوع الدراسة (عربي / لغات)</label>
+          <select id="newBookType">
+            <option value="general">عربي</option>
+            <option value="language">لغات</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>اسم الكتاب أو المذكرة</label>
+          <input id="newBookTitle" placeholder="مثال: كتاب الشرح — الوحدة الأولى">
+        </div>
+      </div>
+      <div class="field"><label>وصف مختصر (اختياري)</label><textarea id="newBookDesc" rows="2" placeholder="محتوى الكتاب أو المذكرة..."></textarea></div>
+      <div class="field"><label>ملف الكتاب بصيغة PDF</label><input type="file" id="newBookFile" accept="application/pdf,.pdf"></div>
+      <button class="btn" id="saveBookBtn" onclick="addBook()">رفع وحفظ الكتاب PDF</button>
+      <div id="bookAdminMessage"></div>
+      <hr>
+      <h3 class="teacher-section-title">الكتب والملفات المرفوعة</h3>
+      <div class="field"><input id="adminBookSearch" type="search" placeholder="ابحث باسم الكتاب أو الصف..." oninput="renderAdminBooks()"></div>
+      <div id="adminBookList"></div>
+    </div>
+
     <div id="teacherExam" class="card hidden">
       <h2 data-ar="إنشاء امتحان أونلاين" data-en="Create online exam">إنشاء امتحان أونلاين</h2>
       <div class="field"><label data-ar="اختر الدرس" data-en="Choose lesson">اختر الدرس</label><select id="examLesson"></select></div>
       <div class="field"><label data-ar="عنوان الامتحان" data-en="Exam title">عنوان الامتحان</label><input id="newExamTitle" placeholder="امتحان الدرس الأول"></div>
       <div id="questionBuilder"></div><button class="btn alt" onclick="addQuestionEditor()" data-ar="+ إضافة سؤال" data-en="+ Add question">+ إضافة سؤال</button> <button class="btn" id="saveExamBtn" onclick="saveExam()" data-ar="حفظ الامتحان" data-en="Save exam">حفظ الامتحان</button><div id="examAdminMessage"></div>
     </div>
+
     <div id="teacherStudents" class="card hidden">
       <h2 class="teacher-section-title">متابعة الطلاب والاشتراكات والدرجات</h2><div class="field"><input id="studentAdminSearch" type="search" placeholder="ابحث باسم الطالب أو رقم الهاتف..." oninput="renderStudentsTable()"></div><div id="studentsTable"></div>
     </div>
@@ -259,13 +312,14 @@ const supabaseClient = (window.supabase && typeof window.supabase.createClient =
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
 
-const DB_KEYS = {students:"mg_students_v1", lessons:"mg_lessons_v1", exams:"mg_exams_v1", progress:"mg_progress_v1", subscriptions:"mg_subscriptions_v1", session:"mg_session_v1"};
+const DB_KEYS = {students:"mg_students_v1", lessons:"mg_lessons_v1", books:"mg_books_v1", exams:"mg_exams_v1", progress:"mg_progress_v1", subscriptions:"mg_subscriptions_v1", session:"mg_session_v1"};
 let currentGrade = "sec1", currentLessonId = null, currentExam = null, language = "ar", questionEditorCount = 0, activeLessonFilter = "all", isStudentAuthBusy = false, examLockedAnswers = {};
 
 function readDB(key, fallback=[]){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch(e){return fallback}}
 function writeDB(key,value){localStorage.setItem(key,JSON.stringify(value))}
 function getStudents(){return readDB(DB_KEYS.students)}
 function getLessons(){return readDB(DB_KEYS.lessons)}
+function getBooks(){return readDB(DB_KEYS.books)}
 function getExams(){return readDB(DB_KEYS.exams)}
 function getProgress(){return readDB(DB_KEYS.progress)}
 function saveProgress(list){writeDB(DB_KEYS.progress,list)}
@@ -276,7 +330,6 @@ function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)
 function sanitizePhone(phone){return String(phone||"").replace(/[^0-9]/g,"").slice(0,11)}
 function phoneToAuthEmail(phone){const clean=sanitizePhone(phone);return clean?`student.${clean}@gmail.com`:""}
 
-/* إيقاف الفيديو والصوت فوراً عند الخروج من الدرس أو إخفاء الصفحة */
 function stopLessonPlayback(){
   const video=document.getElementById("lessonVideo");
   if(!video)return;
@@ -306,9 +359,19 @@ function updateNewLessonTypeOptions(){
     select.value="general";
   }
 }
+function updateNewBookTypeOptions(){
+  const grade=document.getElementById("newBookGrade")?.value||"prep1";
+  const select=document.getElementById("newBookType");
+  if(!select)return;
+  if(isLessonLanguageAllowed(grade)){
+    select.innerHTML='<option value="general">عربي</option><option value="language">لغات</option>';
+  }else{
+    select.innerHTML='<option value="general">عربي</option>';
+    select.value="general";
+  }
+}
 function lessonTypeLabel(type){return type==="language"?"لغات":"عربي"}
 
-/* مزامنة الطلاب والدروس والامتحانات والاشتراكات والدرجات مع Supabase لكل الأجهزة */
 async function syncCloudData(){
   if(!supabaseClient)return;
   try{
@@ -336,6 +399,19 @@ async function syncCloudData(){
         description:r.description||"",
         order:Number(r.order)||1,
         videoPath:r.video_path||"",
+        createdAt:r.created_at||new Date().toISOString()
+      })));
+    }
+
+    const {data:cloudBooks,error:bErr}=await supabaseClient.from("books").select("*").order("created_at",{ascending:false});
+    if(!bErr && Array.isArray(cloudBooks)){
+      writeDB(DB_KEYS.books,cloudBooks.map(r=>({
+        id:r.id,
+        grade:r.grade,
+        lessonType:r.lesson_type||"general",
+        title:r.title,
+        description:r.description||"",
+        filePath:r.file_path||"",
         createdAt:r.created_at||new Date().toISOString()
       })));
     }
@@ -547,6 +623,12 @@ function getStudentGradeLessons(student,grade){
   const studentType=student.schoolType||"general";
   return all.filter(l=>(l.lessonType||"general")===studentType);
 }
+function getStudentGradeBooks(student,grade){
+  const all=getBooks().filter(b=>b.grade===grade);
+  if(!student)return all;
+  const studentType=student.schoolType||"general";
+  return all.filter(b=>(b.lessonType||"general")===studentType);
+}
 function isUnlocked(studentId,lesson){
   if(!studentId)return false;
   const student=getStudents().find(s=>s.id===studentId);
@@ -588,6 +670,7 @@ async function openGrade(n){
   document.querySelectorAll(".lesson-filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
   renderGradeDashboard(student);
   renderLessons();
+  renderStudentBooks(student);
   showView("gradeView");
 }
 
@@ -642,15 +725,29 @@ function renderLessons(){
     return `<div class="lesson ${unlocked?"":"locked"}"><div><b>${i+1}. ${esc(l.title)}</b> <span class="badge">${lessonTypeLabel(l.lessonType)}</span><div class="muted small">${esc(l.description||"")}</div>${p && (p.examSubmitted || p.score>0)?`<div class="small">الدرجة: ${shownScore}% ${passed?'<span class="success">✓ مجتاز</span>':'<span class="dangertext">لم يجتز</span>'}</div>`:""}</div><div class="row">${passed?'<span class="badge">🏆 مكتمل</span>':!unlocked?'<span class="badge">🔒 مغلق</span>':""}<button class="btn ${unlocked?"":"alt"}" ${unlocked?"":"disabled"} onclick="openLesson('${l.id}')">${unlocked?(i===0?"الدرس التعريفي":"فتح الدرس"):"اشترك أو اجتتز السابق"}</button>${exam&&unlocked?`<button class="btn alt" onclick="openExamFor('${l.id}')">${p?.examSubmitted?"مراجعة الامتحان":"امتحان الدرس"}</button>`:""}</div></div>`;
   }).join("");
 }
-function backToGrade(){stopLessonPlayback();openGrade(currentGrade)}
 
-function getLessonVideoUrl(lesson){
-  if(lesson?.videoPath && supabaseClient){
-    const {data}=supabaseClient.storage.from(VIDEO_BUCKET).getPublicUrl(lesson.videoPath);
+function getStorageFileUrl(path){
+  if(path && supabaseClient){
+    const {data}=supabaseClient.storage.from(VIDEO_BUCKET).getPublicUrl(path);
     if(data?.publicUrl)return data.publicUrl;
   }
   return "";
 }
+
+function renderStudentBooks(student){
+  const host=document.getElementById("studentBookList");if(!host)return;
+  const books=getStudentGradeBooks(student,currentGrade);
+  if(!books.length){
+    host.innerHTML='<div class="empty">لم يتم رفع كتب أو مذكرات PDF لهذا الصف بعد.</div>';
+    return;
+  }
+  host.innerHTML=`<div class="book-grid">${books.map(b=>{
+    const url=getStorageFileUrl(b.filePath);
+    return `<div class="book-card"><div><div class="row between"><span class="badge">PDF • ${lessonTypeLabel(b.lessonType)}</span><span class="small muted">${gradeLabel(b.grade)}</span></div><h3 style="margin:8px 0 4px">📘 ${esc(b.title)}</h3><p class="muted small" style="margin:0">${esc(b.description||"ملف PDF دراسي للمراجعة")}</p></div><div class="row">${url?`<a class="btn" href="${url}" target="_blank" rel="noopener">📖 فتح / تحميل PDF</a>`:'<span class="small dangertext">الرابط غير متاح</span>'}</div></div>`;
+  }).join("")}</div>`;
+}
+
+function backToGrade(){stopLessonPlayback();openGrade(currentGrade)}
 
 async function openLesson(id){
   await syncCloudData();
@@ -661,7 +758,7 @@ async function openLesson(id){
   document.getElementById("lessonTitle").textContent=lesson.title;
   document.getElementById("lessonDescription").textContent=lesson.description||"";
   const video=document.getElementById("lessonVideo");
-  const url=getLessonVideoUrl(lesson);
+  const url=getStorageFileUrl(lesson.videoPath);
   if(url){
     video.src=url;
     video.classList.remove("hidden");
@@ -774,21 +871,23 @@ async function submitExam(){
 }
 
 function teacherTab(tab,button){
-  ["teacherContent","teacherExam","teacherStudents"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-  document.getElementById(tab==="content"?"teacherContent":tab==="exam"?"teacherExam":"teacherStudents").classList.remove("hidden");
+  ["teacherContent","teacherBooks","teacherExam","teacherStudents"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  const target=tab==="content"?"teacherContent":tab==="books"?"teacherBooks":tab==="exam"?"teacherExam":"teacherStudents";
+  document.getElementById(target).classList.remove("hidden");
   document.querySelectorAll("#teacherView .tab").forEach(b=>b.classList.remove("active"));
   if(button)button.classList.add("active");
 }
 async function refreshTeacherPanel(){
   await syncCloudData();
   updateNewLessonTypeOptions();
-  renderTeacherStats();renderAdminLessons();refreshExamLessonSelect();renderStudentsTable();
+  updateNewBookTypeOptions();
+  renderTeacherStats();renderAdminLessons();renderAdminBooks();refreshExamLessonSelect();renderStudentsTable();
 }
 function renderTeacherStats(){
   const host=document.getElementById("teacherStats");if(!host)return;
-  const students=getStudents(),lessons=getLessons(),exams=getExams(),progress=getProgress();
+  const students=getStudents(),lessons=getLessons(),books=getBooks(),progress=getProgress();
   const passed=progress.filter(p=>p.examSubmitted && (p.lastScore??p.score)>=50).length;
-  host.innerHTML=[["👩‍🎓",students.length,"إجمالي الطلاب"],["🎥",lessons.length,"الدروس المضافة"],["📝",exams.length,"الامتحانات"],["⭐",passed,"امتحانات مجتازة"]].map(x=>`<div class="teacher-stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join("");
+  host.innerHTML=[["👩‍🎓",students.length,"إجمالي الطلاب"],["🎥",lessons.length,"الدروس المضافة"],["📕",books.length,"الكتب PDF"],["⭐",passed,"امتحانات مجتازة"]].map(x=>`<div class="teacher-stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join("");
 }
 
 async function addLesson(){
@@ -849,6 +948,80 @@ async function addLesson(){
   }
 }
 
+async function addBook(){
+  const btn=document.getElementById("saveBookBtn");
+  try{
+    const grade=document.getElementById("newBookGrade").value;
+    const rawType=document.getElementById("newBookType")?.value||"general";
+    const lessonType=isLessonLanguageAllowed(grade)?rawType:"general";
+    const title=document.getElementById("newBookTitle").value.trim();
+    const description=document.getElementById("newBookDesc").value.trim();
+    const file=document.getElementById("newBookFile").files[0];
+
+    if(!title||!file){setMessage("bookAdminMessage","اكتب اسم الكتاب واختر ملف PDF.","error");return}
+    const isPdf=file.type==="application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if(!isPdf){setMessage("bookAdminMessage","يجب اختيار ملف بصيغة PDF فقط.","error");return}
+    if(!supabaseClient){setMessage("bookAdminMessage","تعذر الاتصال بـ Supabase.","error");return}
+
+    if(btn){btn.disabled=true;btn.textContent="جاري رفع الكتاب..."}
+    setMessage("bookAdminMessage","جاري رفع ملف الـ PDF وحفظه سحابياً...","");
+
+    const id=uid();
+    const filePath=`books/${grade}/${lessonType}/${id}.pdf`;
+
+    const {error:uploadErr}=await supabaseClient.storage
+      .from(VIDEO_BUCKET)
+      .upload(filePath,file,{contentType:"application/pdf",cacheControl:"3600",upsert:true});
+
+    if(uploadErr){
+      setMessage("bookAdminMessage","فشل رفع ملف PDF على Storage: "+(uploadErr.message||""),"error");
+      return;
+    }
+
+    const {error:insertErr}=await supabaseClient.from("books").insert({
+      id,grade,lesson_type:lessonType,title,description,file_path:filePath
+    });
+
+    if(insertErr){
+      setMessage("bookAdminMessage","تم رفع الملف لكن تعذر حفظ سجل الكتاب (تأكد من إنشاء جدول books): "+(insertErr.message||""),"error");
+      return;
+    }
+
+    document.getElementById("newBookTitle").value="";
+    document.getElementById("newBookDesc").value="";
+    document.getElementById("newBookFile").value="";
+    setMessage("bookAdminMessage","تم رفع وحفظ الكتاب PDF بنجاح!","ok");
+    await refreshTeacherPanel();
+  }catch(e){
+    setMessage("bookAdminMessage","حدث خطأ أثناء رفع الكتاب: "+(e?.message||""),"error");
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="رفع وحفظ الكتاب PDF"}
+  }
+}
+
+function renderAdminBooks(){
+  const host=document.getElementById("adminBookList");if(!host)return;
+  const q=(document.getElementById("adminBookSearch")?.value||"").trim().toLowerCase();
+  const books=getBooks().filter(b=>(b.title+" "+gradeLabel(b.grade)+" "+lessonTypeLabel(b.lessonType)).toLowerCase().includes(q));
+  host.innerHTML=books.length?books.map(b=>{
+    const url=getStorageFileUrl(b.filePath);
+    return `<div class="lesson"><div><b>📕 ${esc(b.title)}</b> <span class="badge">${lessonTypeLabel(b.lessonType)}</span><div class="muted small">${gradeLabel(b.grade)} ${b.description?"• "+esc(b.description):""}</div></div><div class="admin-actions">${url?`<a class="btn alt" href="${url}" target="_blank" rel="noopener">معاينة PDF</a>`:""}<button class="btn red" onclick="removeBook('${b.id}')">حذف</button></div></div>`;
+  }).join(""):'<div class="empty">لا توجد كتب PDF مرفوعة حتى الآن.</div>';
+}
+
+async function removeBook(id){
+  if(!confirm("هل تريد حذف هذا الكتاب PDF؟"))return;
+  const book=getBooks().find(b=>b.id===id);
+  if(book?.filePath && supabaseClient){
+    await supabaseClient.storage.from(VIDEO_BUCKET).remove([book.filePath]);
+  }
+  if(supabaseClient){
+    await supabaseClient.from("books").delete().eq("id",id);
+  }
+  writeDB(DB_KEYS.books,getBooks().filter(b=>b.id!==id));
+  await refreshTeacherPanel();
+}
+
 function renderAdminLessons(){
   const host=document.getElementById("adminLessonList");if(!host)return;
   const q=(document.getElementById("adminLessonSearch")?.value||"").trim().toLowerCase();
@@ -904,7 +1077,7 @@ async function saveExam(){
 }
 
 function renderStudentsTable(){
-  const allStudents=getStudents(),lessons=getLessons(),progress=getProgress(),host=document.getElementById("studentsTable");
+  const allStudents=getStudents(),progress=getProgress(),host=document.getElementById("studentsTable");
   if(!allStudents.length){host.innerHTML='<div class="empty">لم يسجل أي طالب حتى الآن.</div>';return}
   const q=(document.getElementById("studentAdminSearch")?.value||"").trim().toLowerCase();
   const students=allStudents.filter(s=>(s.name+" "+(s.phone||s.identity||"")+" "+gradeLabel(s.grade)).toLowerCase().includes(q));
@@ -1024,6 +1197,7 @@ document.addEventListener("visibilitychange",()=>{
 document.getElementById("year").textContent=new Date().getFullYear();
 loadTheme();
 updateNewLessonTypeOptions();
+updateNewBookTypeOptions();
 (async function init(){
   await syncCloudData();
   const session=currentSession();
