@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AlGawish Academy | English Learning Platform</title>
 <style>
-/* ============================================================
-   إعداد وتصميم محمود أبوزايد
-   AlGawish Academy لتعليم اللغة الإنجليزية
-   ============================================================ */
 :root{--navy:#111d38;--blue:#315bd8;--blue2:#6488f4;--gold:#f4c45e;--bg:#f3f6fc;--ink:#1a2742;--muted:#71809b;--line:#e5eaf4;--white:#fff;--green:#13865b;--red:#c43f4c;--shadow:0 14px 40px #14264b12;--glow:0 18px 55px rgba(42,82,180,.16)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 12%,rgba(89,133,245,.10),transparent 24rem),radial-gradient(circle at 92% 42%,rgba(245,195,91,.12),transparent 22rem),var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7;transition:background .25s ease,color .25s ease}
 button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
@@ -72,11 +68,9 @@ body.dark-mode .mini-tag{background:#26395f;color:#cbd8ff}
 .teacher-admin-hero{margin:18px 0;padding:22px;border-radius:24px;background:linear-gradient(120deg,#101c38,#294b9b 70%,#5278dc);color:#fff;box-shadow:0 18px 42px #203c8528}.teacher-admin-hero p{color:#dce6ff;margin:4px 0}
 .teacher-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
 .teacher-stat{padding:16px;border:1px solid var(--line);background:var(--white);border-radius:18px;box-shadow:0 6px 18px #20345b0b}.teacher-stat b{display:block;font-size:26px;color:var(--blue)}.teacher-stat span{font-size:13px;color:var(--muted)}
-.teacher-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0 18px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
-.teacher-tools input{flex:1;min-width:200px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink)}
 .admin-actions{display:flex;gap:7px;flex-wrap:wrap}.admin-actions .btn{padding:8px 12px;font-size:13px}
 .teacher-section-title{display:flex;align-items:center;gap:9px;margin:0 0 8px}.teacher-section-title:before{content:"";width:5px;height:24px;border-radius:9px;background:var(--gold)}
-body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}body.dark-mode .teacher-tools{background:#101a2d}
+body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
 @media(max-width:760px){.teacher-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{position:static;align-items:flex-start}.teacher-admin-hero{padding:18px}}
 @media(max-width:650px){.wrap{padding:13px}.hero{padding:24px}.brand h2{font-size:16px}.lesson{align-items:flex-start;flex-direction:column}.hero:after{font-size:45px}.inquiry-btn{width:100%;min-width:0}.dashboard-grid{grid-template-columns:1fr 1fr}.student-dashboard{padding:16px}.student-dashboard:after{width:100px;height:100px;left:12px;top:-24px}.dashboard-stat:last-child{grid-column:1/-1}.student-shortcuts{align-items:stretch}.student-shortcuts .btn{width:100%}.student-shortcuts-note{width:100%;text-align:center}.lesson-tools{top:8px}}
 @media(max-width:430px){.teacher-stat-grid{gap:8px}.teacher-stat{padding:12px}.teacher-stat b{font-size:22px}}
@@ -108,7 +102,6 @@ body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}body.dark-m
         <div class="card grade" onclick="showAuthForGrade('sec')"><div class="n">🎓</div><h3>المرحلة الثانوية</h3><p class="muted">أولى ثانوي • تانية ثانوي • تالتة ثانوي</p></div>
       </div>
     </div>
-    <div class="section card"><h2 data-ar="نظام التعلم" data-en="How it works">نظام التعلم</h2><div class="grid"><div><b>🎥 <span data-ar="شاهد الدرس" data-en="Watch the lesson">شاهد الدرس</span></b><p class="muted" data-ar="شاهد فيديو الشرح الذي يضيفه المدرس." data-en="Watch the video uploaded by the teacher.">شاهد فيديو الشرح الذي يضيفه المدرس.</p></div><div><b>📝 <span data-ar="حل الامتحان" data-en="Take the exam">حل الامتحان</span></b><p class="muted" data-ar="اختبر فهمك بعد كل درس." data-en="Test your understanding after each lesson.">اختبر فهمك بعد كل درس.</p></div><div><b>🔓 <span data-ar="افتح الدرس التالي" data-en="Unlock the next lesson">افتح الدرس التالي</span></b><p class="muted" data-ar="احصل على 50% على الأقل للانتقال للدرس التالي." data-en="Score at least 50% to unlock the next lesson.">احصل على 50% على الأقل للانتقال للدرس التالي.</p></div></div></div>
   </section>
 
   <section id="authView" class="hidden">
@@ -259,13 +252,27 @@ function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)
 function sanitizePhone(phone){return String(phone||"").replace(/[^0-9]/g,"").slice(0,11)}
 function phoneToAuthEmail(phone){const clean=sanitizePhone(phone);return clean?`student.${clean}@gmail.com`:""}
 
-/* مزامنة الدروس والاشتراكات مع Supabase لكل الأجهزة */
 async function syncCloudData(){
   if(!supabaseClient)return;
   try{
+    const {data:cloudStudents,error:stErr}=await supabaseClient.from("students").select("*");
+    if(!stErr && Array.isArray(cloudStudents)){
+      const mappedStudents=cloudStudents.map(r=>({
+        id:r.id,
+        name:r.full_name||"طالب",
+        phone:r.phone||"",
+        identity:r.phone||"",
+        stage:r.stage||"sec",
+        grade:r.grade||"sec1",
+        schoolType:r.school_type||"general",
+        createdAt:r.created_at||new Date().toISOString()
+      }));
+      writeDB(DB_KEYS.students,mappedStudents);
+    }
+
     const {data:cloudLessons,error:lErr}=await supabaseClient.from("lessons").select("*").order("order",{ascending:true});
     if(!lErr && Array.isArray(cloudLessons)){
-      const mapped=cloudLessons.map(r=>({
+      const mappedLessons=cloudLessons.map(r=>({
         id:r.id,
         grade:r.grade,
         title:r.title,
@@ -274,7 +281,7 @@ async function syncCloudData(){
         videoPath:r.video_path||"",
         createdAt:r.created_at||new Date().toISOString()
       }));
-      writeDB(DB_KEYS.lessons,mapped);
+      writeDB(DB_KEYS.lessons,mappedLessons);
     }
 
     const {data:cloudSubs,error:sErr}=await supabaseClient.from("subscriptions").select("*");
@@ -380,18 +387,12 @@ async function studentLogin(){
       return;
     }
 
-    const students=getStudents();
-    let student=students.find(s=>s.id===activeUser.id || s.phone===phone);
-    const record={id:activeUser.id,name,phone,identity:phone,stage,grade,schoolType,createdAt:student?.createdAt||new Date().toISOString()};
-    if(student)Object.assign(student,record);else{student=record;students.push(student)}
-    writeDB(DB_KEYS.students,students);
-    writeDB(DB_KEYS.session,{role:"student",studentId:student.id});
-
+    writeDB(DB_KEYS.session,{role:"student",studentId:activeUser.id});
     await syncCloudData();
     currentGrade=grade;
-    document.getElementById("currentUser").textContent=student.name;
+    document.getElementById("currentUser").textContent=name;
     setMessage("authMessage","تم تسجيل الدخول بنجاح!","ok");
-    openGrade(grade);
+    await openGrade(grade);
   }catch(e){
     setMessage("authMessage","حدث خطأ أثناء الاتصال بالخادم.","error");
   }finally{
@@ -451,21 +452,9 @@ async function openGrade(n){
   currentGrade=n;
   const session=currentSession();
   if(!session||session.role!=="student"){showAuth();return}
-  let student=getStudents().find(s=>s.id===session.studentId);
-  if(!student && supabaseClient){
-    const {data:{user}}=await supabaseClient.auth.getUser();
-    if(user){
-      const {data:row}=await supabaseClient.from("students").select("*").eq("id",user.id).single();
-      if(row){
-        student={id:row.id,name:row.full_name,phone:row.phone,identity:row.phone,stage:row.stage,grade:row.grade||n,schoolType:row.school_type||"general"};
-        const list=getStudents().filter(x=>x.id!==student.id);
-        list.push(student);
-        writeDB(DB_KEYS.students,list);
-      }
-    }
-  }
-  if(!student){logout();return}
   await syncCloudData();
+  const student=getStudents().find(s=>s.id===session.studentId);
+  if(!student){logout();return}
   document.getElementById("currentUser").textContent=student.name;
   updatePlatformInquiryLink(student);
   document.getElementById("gradeTitle").textContent=gradeLabel(n);
@@ -556,7 +545,7 @@ async function openLesson(id){
   }
   const exam=getExams().find(e=>e.lessonId===id);
   document.getElementById("startExamBtn").disabled=!exam;
-  document.getElementById("watchHint").textContent=exam?"يمكنك حل الامتحان مرة واحدة فقط. بعد التسليم يمكنك مراجعة الإجابات، وإعادة المحاولة تحتاج إذن المعلمة.":"لم يضف المدرس امتحاناً لهذا الدرس بعد.";
+  document.getElementById("watchHint").textContent=exam?"يمكنك حل الامتحان مرة واحدة فقط.":"لم يضف المدرس امتحاناً لهذا الدرس بعد.";
   showView("lessonView");
 }
 
@@ -568,34 +557,14 @@ function openExamFor(lessonId){
   const lesson=getLessons().find(l=>l.id===lessonId);
   if(!isUnlocked(session?.studentId,lesson)){alert("الدرس مغلق.");return}
   currentLessonId=lessonId;currentExam=exam;
-  const progress=getProgress();
-  let record=progress.find(x=>x.studentId===session.studentId&&x.lessonId===lessonId);
-  const reviewOnly=!!(record?.examSubmitted && !record?.allowRetake);
-  if(record?.allowRetake){
-    record.allowRetake=false;record.examSubmitted=false;record.savedAnswers=[];saveProgress(progress);
-  }
-  document.getElementById("examTitle").textContent=exam.title+(reviewOnly?" — مراجعة المحاولة السابقة":"");
+  document.getElementById("examTitle").textContent=exam.title;
   document.getElementById("examFinalResult").innerHTML="";
   document.getElementById("examFinalResult").classList.add("hidden");
-  document.getElementById("submitExamBtn").classList.toggle("hidden",reviewOnly);
   document.getElementById("submitExamBtn").disabled=false;
   examLockedAnswers={};
-  const saved=reviewOnly?(record.savedAnswers||[]):[];
-  document.getElementById("examQuestions").innerHTML=exam.questions.map((q,i)=>{
-    const selected=Number(saved[i]);const correct=Number(q.answer);
-    if(reviewOnly){
-      const chosen=Number.isInteger(selected)?selected:-1;
-      const feedback=chosen===correct?'<div class="answer-feedback feedback-correct">✓ إجابتك صحيحة.</div>':`<div class="answer-feedback feedback-wrong">✗ إجابتك خاطئة. الإجابة الصحيحة: ${esc(q.options[correct])}</div>`;
-      return `<div class="question"><b>${i+1}. ${esc(q.text)}</b>${feedback}${q.options.map((o,j)=>`<div class="option ${j===correct?"answer-correct":""} ${j===chosen&&chosen!==correct?"answer-wrong":""}">${esc(o)} ${j===chosen?"— إجابتك":""}</div>`).join("")}</div>`;
-    }
-    return `<div class="question" id="question_${i}"><b>${i+1}. ${esc(q.text)}</b><div class="answer-feedback" id="feedback_${i}" aria-live="polite"></div>${q.options.map((o,j)=>`<label class="option" id="option_${i}_${j}"><input type="radio" name="answer_${i}" value="${j}" onchange="lockExamAnswer(${i},${j})"> ${esc(o)}</label>`).join("")}</div>`;
-  }).join("");
-  if(reviewOnly){
-    const score=record.lastScore??record.score??0;
-    const result=document.getElementById("examFinalResult");
-    result.classList.remove("hidden");
-    result.innerHTML=`<div class="exam-result-content"><h2>مراجعة نتيجتك السابقة</h2><div class="result-score">${score}%</div><p>تم حفظ نتيجتك. لا يمكن إعادة هذا الامتحان إلا بإذن المعلمة.</p><button class="btn alt" onclick="backToGrade()">العودة إلى الدروس</button></div>`;
-  }
+  document.getElementById("examQuestions").innerHTML=exam.questions.map((q,i)=>
+    `<div class="question" id="question_${i}"><b>${i+1}. ${esc(q.text)}</b><div class="answer-feedback" id="feedback_${i}" aria-live="polite"></div>${q.options.map((o,j)=>`<label class="option" id="option_${i}_${j}"><input type="radio" name="answer_${i}" value="${j}" onchange="lockExamAnswer(${i},${j})"> ${esc(o)}</label>`).join("")}</div>`
+  ).join("");
   showView("examView");
 }
 function lockExamAnswer(questionIndex, selectedIndex){
@@ -657,7 +626,6 @@ function renderTeacherStats(){
   host.innerHTML=[["👩‍🎓",students.length,"إجمالي الطلاب"],["🎥",lessons.length,"الدروس المضافة"],["📝",exams.length,"الامتحانات"],["⭐",passed,"امتحانات مجتازة"]].map(x=>`<div class="teacher-stat"><span>${x[0]} ${x[2]}</span><b>${x[1]}</b></div>`).join("");
 }
 
-/* رفع الدرس والفيديو على Supabase Storage وحفظ بياناته في جدول lessons */
 async function addLesson(){
   const btn=document.getElementById("saveLessonBtn");
   try{
@@ -681,18 +649,13 @@ async function addLesson(){
       .upload(videoPath,file,{cacheControl:"3600",upsert:true});
 
     if(uploadErr){
-      setMessage("lessonAdminMessage","فشل رفع الفيديو على Storage: "+(uploadErr.message||"تأكد من إنشاء bucket باسم lesson-videos"),"error");
+      setMessage("lessonAdminMessage","فشل رفع الفيديو على Storage: "+(uploadErr.message||""),"error");
       return;
     }
 
     const order=getLessons().filter(l=>l.grade===grade).length+1;
     const {error:insertErr}=await supabaseClient.from("lessons").insert({
-      id,
-      grade,
-      title,
-      description,
-      order,
-      video_path:videoPath
+      id,grade,title,description,order,video_path:videoPath
     });
 
     if(insertErr){
