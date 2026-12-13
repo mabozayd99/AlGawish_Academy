@@ -416,7 +416,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function currentSession(){return readDB(DB_KEYS.session,null)}
 function setMessage(id,text,type=""){const el=document.getElementById(id);if(el)el.innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:""}
-function phoneToAuthEmail(phone){return "student." + String(phone||"").trim() + "@gmail.com";}
+function phoneToAuthEmail(phone){const clean=String(phone||"").replace(/[^0-9]/g,"").slice(0,11);return "student."+clean+"@gmail.com";}
 /* نظام IndexedDB لحفظ ملفات الفيديو محلياً حتى بعد إغلاق الصفحة */
 let videoDBPromise = new Promise((resolve,reject)=>{
   const req=indexedDB.open("MerfatEnglishVideoFiles",1);
