@@ -373,7 +373,7 @@ body.dark-mode .lesson:hover{background:#202d47}
   </section>
 
   <!-- إعداد وتصميم محمود أبوزايد: التذييل وبيانات المعلمة وحقوق التصميم -->
-  <footer class="footer">معلمة المادة: <b>مرفت الجاويش | Mervat AlGawish</b><br>للتواصل مع مسؤول المنصة: <b dir="ltr">01515272692</b><br><b>إعداد وتصميم محمود أبوزايد</b><br>جميع الحقوق محفوظة © <span id="year"></span></footer>
+  <footer class="footer">معلمة المادة: <b>مرفت الجاويش | Mervat AlGawish</b><br>للتواصل مع صاحب المنصة: <b dir="ltr">01515272692</b><br><b>إعداد وتصميم محمود أبوزايد</b><br>جميع الحقوق محفوظة © <span id="year"></span></footer>
 </div>
 
 <script>
@@ -984,6 +984,90 @@ loadTheme();
   else if(session?.role==="student"&&getStudents().some(s=>s.id===session.studentId)){openGrade("sec1")}
   else{goHome()}
 })();
+</script>
+   <!-- 1. استدعاء مكتبة Supabase الرسمية -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // 2. بيانات الاتصال بمشروعك على Supabase
+  const SUPABASE_URL = 'https://olmbbmhwmerkvdvjithm.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_H6BQjXmD4dOkrVqijJqYbw_VCMrADdy';
+  
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // 3. دالة إنشاء حساب طالب جديد وحفظ بياناته في جدول students
+  async function registerStudent(email, password, fullName, grade) {
+    // أولاً: إنشاء حساب دخول للطالب في Supabase Auth
+    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    if (authError) {
+      alert('خطأ في إنشاء الحساب: ' + authError.message);
+      return;
+    }
+
+    // ثانياً: حفظ بيانات الطالب في جدول students
+    if (authData.user) {
+      const { error: dbError } = await supabaseClient
+        .from('students')
+        .insert([
+          {
+            id: authData.user.id,
+            full_name: fullName,
+            email: email,
+            grade: grade
+          }
+        ]);
+
+      if (dbError) {
+        alert('تم إنشاء الحساب ولكن حدث خطأ في حفظ البيانات: ' + dbError.message);
+      } else {
+        alert('تم إنشاء حساب الطالب وحفظ بياناته بنجاح!');
+      }
+    }
+  }
+
+  // 4. دالة تسجيل دخول الطالب
+  async function loginStudent(email, password) {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      alert('فشل تسجيل الدخول: ' + error.message);
+      return null;
+    }
+
+    alert('تم تسجيل الدخول بنجاح!');
+    return data.user;
+  }
+
+  // 5. دالة جلب بيانات الطالب الحالي بعد تسجيل الدخول
+  async function getStudentProfile() {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) return null;
+
+    const { data, error } = await supabaseClient
+      .from('students')
+      .select('*')
+      .eq('id', user.id)
+      .single();
+
+    if (error) {
+      console.error('خطأ في جلب البيانات:', error.message);
+      return null;
+    }
+    return data;
+  }
+
+  // 6. دالة تسجيل الخروج
+  async function logoutStudent() {
+    await supabaseClient.auth.signOut();
+    alert('تم تسجيل الخروج');
+  }
 </script>
 </body>
 </html>
