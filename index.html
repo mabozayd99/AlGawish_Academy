@@ -1,391 +1,181 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#315bd8" />
-  <title>AlGawish Academy | English Learning Platform</title>
-  <style>
-    :root {
-      --navy: #111d38;
-      --blue: #315bd8;
-      --gold: #f4c45e;
-      --bg: #f3f6fc;
-      --ink: #1a2742;
-      --muted: #64748b;
-      --line: #dfe6f3;
-      --white: #ffffff;
-      --green: #13865b;
-      --red: #c43f4c;
-    }
-    body.dark-mode {
-      --bg: #0d1425;
-      --ink: #edf2ff;
-      --muted: #a6b2ca;
-      --line: #293651;
-      --white: #151f34;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: Tahoma, Arial, sans-serif;
-      line-height: 1.7;
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; border: 0; }
-    .hidden { display: none !important; }
-    .wrap { max-width: 1200px; margin: auto; padding: 18px; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 12px 16px; margin-bottom: 20px;
-      background: var(--white); border: 1px solid var(--line); border-radius: 18px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 46px; height: 46px; border-radius: 15px;
-      background: linear-gradient(135deg, var(--blue), var(--navy));
-      color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: bold;
-    }
-    .brand h2 { margin: 0; font-size: 18px; }
-    .brand small { color: var(--muted); }
-    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .between { justify-content: space-between; }
-    .btn {
-      background: var(--blue); color: #fff; padding: 10px 16px; border-radius: 12px;
-      min-height: 42px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      text-decoration: none;
-    }
-    .btn.alt { background: #edf1ff; color: var(--blue); }
-    body.dark-mode .btn.alt { background: #223152; color: #dbe7ff; }
-    .btn.dark { background: var(--navy); color: #fff; }
-    .btn.green { background: var(--green); color: #fff; }
-    .btn.red { background: var(--red); color: #fff; }
-    .btn.goldbtn { background: var(--gold); color: #2b1e08; }
-    .hero {
-      background: linear-gradient(125deg, #101c38 0%, #263f83 58%, #4773d8 100%);
-      color: #fff; border-radius: 26px; padding: 32px; margin-bottom: 22px;
-    }
-    .gold { color: var(--gold); font-weight: bold; }
-    .hero h1 { margin: 8px 0; font-size: clamp(24px, 4.5vw, 40px); }
-    .hero p { color: #dce5ff; max-width: 720px; margin: 0 0 12px; }
-    .badge { display: inline-block; border-radius: 30px; padding: 4px 12px; background: #edf1ff; color: var(--blue); font-size: 12px; font-weight: bold; }
-    body.dark-mode .badge { background: #223152; color: #a9c2ff; }
-    .card {
-      background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-bottom: 18px;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .feature-card { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-    .feature-icon { font-size: 28px; }
-    .role-stack { display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 16px auto 0; }
-    .role-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      border: 2px solid var(--line); border-radius: 18px; padding: 18px 20px; background: var(--white); text-align: right;
-    }
-    .role-card:hover { border-color: var(--blue); }
-    .role-info { display: flex; align-items: center; gap: 14px; }
-    .role-icon {
-      width: 50px; height: 50px; border-radius: 15px;
-      background: #edf2ff; color: var(--blue); display: grid; place-items: center; font-size: 24px;
-    }
-    .role-card.teacher .role-icon { background: #101c38; color: var(--gold); }
-    .role-card h3 { margin: 0 0 3px; font-size: 18px; }
-    .muted { color: var(--muted); }
-    .small { font-size: 12px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-    .tab { background: #edf1f8; color: #53627d; padding: 9px 15px; border-radius: 11px; font-weight: bold; }
-    body.dark-mode .tab { background: #202d47; color: #d8e1f5; }
-    .tab.active { background: var(--navy); color: #fff; }
-    .field { display: grid; gap: 6px; margin: 12px 0; }
-    .field label { font-weight: bold; font-size: 14px; }
-    .field input, .field select, .field textarea {
-      width: 100%; border: 1px solid var(--line); border-radius: 12px; min-height: 42px;
-      padding: 10px 12px; background: var(--white); color: var(--ink); outline: none;
-    }
-    .notice { padding: 12px 14px; border-radius: 12px; background: #fff6df; color: #805b13; margin: 12px 0; font-weight: bold; }
-    .notice.error { background: #fee2e2; color: #991b1b; }
-    .notice.ok { background: #dcfce7; color: #166534; }
-    .stat-box { background: rgba(49, 91, 216, 0.07); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; }
-    .stat-box b { display: block; font-size: 22px; color: var(--blue); }
-    .lesson-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-    .lesson-tools input { flex: 1; min-width: 180px; border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; background: var(--white); color: var(--ink); }
-    .lesson-filter { background: #edf1f8; color: #53627d; padding: 8px 13px; border-radius: 10px; font-weight: bold; }
-    body.dark-mode .lesson-filter { background: #202d47; color: #d8e1f5; }
-    .lesson-filter.active { background: var(--navy); color: #fff; }
-    .lesson { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 14px 8px; flex-wrap: wrap; }
-    .lesson:last-child { border: 0; }
-    .video { width: 100%; max-height: 460px; background: #000; border-radius: 14px; margin: 12px 0; }
-    .question { padding: 14px; border: 1px solid var(--line); border-radius: 14px; margin: 12px 0; }
-    .option { display: block; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; cursor: pointer; }
-    .tablewrap { overflow: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 620px; }
-    th, td { text-align: right; padding: 11px; border-bottom: 1px solid var(--line); }
-    th { background: rgba(49, 91, 216, 0.07); }
-    .footer { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 13px; }
-  </style>
+<meta charخعالغحفخغقعءيؤبرلعلاىتخةنحىعتلاغر9جؤق7خء6ثهؤخرحللااجىةحن
+  علاغرجؤف8حقءخ7ؤرلحهلاىتحنة
+:root{--navy:#111d38;--blue:#315bd8;--blue2:#6488f4;--gold:#f4c45e;--bg:#f3f6fc;--ink:#1a2742;--muted:#71809b;--line:#e5eaf4;--white:#fff;--green:#13865b;--red:#c43f4c;--shadow:0 14px 40px #14264b12;--glow:0 18px 55px rgba(42,82,180,.16)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 12%,rgba(89,133,245,.10),transparent 24rem),radial-gradient(circle at 92% 42%,rgba(245,195,91,.12),transparent 22rem),var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7;transition:background .25s ease,color .25s ease}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.wrap{max-width:1240px;margin:auto;padding:clamp(12px,2.4vw,28px)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -8px 20px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;display:grid;place-items:center;font-size:23px;font-weight:bold;box-shadow:0 8px 22px #315bd844;position:relative}.logo:after{content:"";position:absolute;inset:-5px;border:1px solid #315bd833;border-radius:19px}.brand h2{margin:0;font-size:19px}.brand small{color:var(--muted)}
+.hero{isolation:isolate;background:linear-gradient(125deg,#101c38 0%,#263f83 58%,#4773d8 100%);color:white;border-radius:30px;padding:clamp(24px,4vw,46px);position:relative;overflow:hidden;box-shadow:0 22px 60px #1d347326}
+.hero:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;border:1px solid #ffffff24;right:-80px;top:-110px;box-shadow:0 0 0 28px #ffffff09,0 0 0 58px #ffffff06}
+.hero:after{content:"ENGLISH";position:absolute;left:-8px;bottom:-35px;font-size:78px;font-weight:900;color:#ffffff0c;direction:ltr;pointer-events:none}
+.gold{color:var(--gold);font-weight:bold}.hero h1{font-size:clamp(27px,5vw,46px);margin:8px 0}.hero p{color:#dce5ff;max-width:720px}
+.btn{background:var(--blue);color:#fff;padding:11px 18px;border-radius:13px;min-height:42px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .18s ease,filter .18s ease,background .18s ease}.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}.btn.alt{background:#edf1ff;color:var(--blue)}.btn.dark{background:var(--navy)}.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.goldbtn{background:var(--gold);color:#34250b}.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:21px;box-shadow:0 8px 28px rgba(24,45,92,.055);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.card:hover{box-shadow:var(--glow)}
+.section{margin-top:23px}.section h2{margin:0 0 7px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:17px}
+.role-stack{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:18px auto 0}
+.role-card{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;border:2px solid var(--line);border-radius:20px;padding:20px 22px;background:var(--white);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;width:100%;text-align:right}
+.role-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:var(--glow)}
+.role-card .role-info{display:flex;align-items:center;gap:14px}
+.role-card .role-icon{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#edf2ff,#dce6ff);color:var(--blue);display:grid;place-items:center;font-size:25px;flex-shrink:0}
+.role-card.teacher .role-icon{background:linear-gradient(135deg,#101c38,#263f83);color:var(--gold)}
+.role-card h3{margin:0 0 3px;font-size:18px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:bold;font-size:14px}.field input,.field select,.field textarea{width:100%;border:1px solid #d9e0ed;border-radius:13px;min-height:44px;padding:11px 12px;background:white;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #345bd21a}
+.password-wrap{position:relative;display:flex;align-items:center}.password-wrap input{padding-inline-end:46px}.eye-btn{position:absolute;inset-inline-end:8px;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{background:#edf1f8;color:#53627d;padding:9px 15px;border-radius:11px;font-weight:bold}.tab.active{background:var(--navy);color:white}.hidden{display:none!important}
+.notice{padding:12px 15px;border-radius:12px;background:#fff6df;color:#805b13;margin:12px 0;font-weight:bold}.notice.error{background:#fff0f0;color:#a62d39}.notice.ok{background:#eaf8f1;color:#126b49}
+.badge{display:inline-block;border-radius:30px;padding:3px 10px;background:#edf1ff;color:var(--blue);font-size:12px;font-weight:bold}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:17px 12px;border-radius:14px;flex-wrap:wrap}.lesson:last-child{border:0}
+.video{width:100%;max-height:500px;background:#10182b;border-radius:15px;margin:12px 0}
+.question{padding:16px;border:1px solid var(--line);border-radius:15px;margin:13px 0}.option{display:block;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin:7px 0;cursor:pointer}.option input{margin-left:8px}
+.footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}.lang{border:1px solid #dbe2ef;background:white;border-radius:10px;padding:8px 12px;font-weight:bold}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:right;padding:11px;border-bottom:1px solid var(--line)}th{background:#f7f8fc}
+.small{font-size:12px}.empty{text-align:center;padding:28px;color:var(--muted)}
+body.dark-mode{--bg:#0d1425;--ink:#edf2ff;--muted:#a6b2ca;--white:#151f34;--line:#293651;--shadow:0 14px 40px #0005;background:var(--bg);color:var(--ink)}
+body.dark-mode .topbar{background:#101a2ddd}
+body.dark-mode .field input,body.dark-mode .field select,body.dark-mode .field textarea,body.dark-mode .lang{background:#101a2d;color:#edf2ff;border-color:#35425e}
+body.dark-mode .tab{background:#202d47;color:#d8e1f5}body.dark-mode .tab.active{background:#5478e8;color:white}
+body.dark-mode th{background:#1c2941}body.dark-mode .role-card{background:#151f34;border-color:#293651}
+.theme-btn{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:11px;padding:9px 12px;font-weight:bold}
+.feature-card{position:relative;overflow:hidden;min-height:145px;border-radius:22px;background:linear-gradient(145deg,var(--white),#eaf0ff)}
+body.dark-mode .feature-card{background:linear-gradient(145deg,#17233a,#1b2c4d)}
+.feature-icon{font-size:30px}.teacher-profile{border-top:4px solid var(--gold);background:linear-gradient(145deg,var(--white),#fffaf0)}
+body.dark-mode .teacher-profile{background:linear-gradient(145deg,#17233a,#28283a)}
+.student-dashboard{margin:18px 0;padding:clamp(18px,3vw,28px);border-radius:25px;color:#fff;background:linear-gradient(115deg,#18294f,#345bd2 72%,#6688ed);position:relative;overflow:hidden;box-shadow:0 16px 38px #244aa52b}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.dashboard-stat{padding:12px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:center;border:1px solid #ffffff25;background:#ffffff12;border-radius:15px}
+.dashboard-stat b{font-size:25px;display:block;color:#ffdc8a}.dashboard-stat span{font-size:13px;color:#edf2ff}
+.teacher-admin-hero{margin:18px 0;padding:22px;border-radius:24px;background:linear-gradient(120deg,#101c38,#294b9b 70%,#5278dc);color:#fff}
+.teacher-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.teacher-stat{padding:16px;border:1px solid var(--line);background:var(--white);border-radius:18px}
+.teacher-stat b{display:block;font-size:26px;color:var(--blue)}
+body.dark-mode .teacher-stat{background:#151f34;border-color:#293651}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.book-card{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--white);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+body.dark-mode .book-card{background:#18243d}
+@media(max-width:760px){.teacher-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.wrap{padding:13px}.hero{padding:24px}.dashboard-grid{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo">A</div>
-        <div>
-          <h2>AlGawish Academy</h2>
-          <small>English Learning Platform</small>
-        </div>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h2>AlGawish Academy</h2>
+        <small>English Learning Platform</small>
       </div>
-      <div class="row">
-        <button type="button" class="btn goldbtn hidden" id="installAppBtn">📲 تثبيت التطبيق</button>
-        <button type="button" class="btn alt" id="themeBtn">🌙 الوضع الليلي</button>
-        <button type="button" class="btn alt" id="langBtn">English</button>
-        <button type="button" class="btn alt" id="homeBtn">الرئيسية</button>
-      </div>
-    </header>
+    </div>
+    <div class="row">
+      <button type="button" class="btn goldbtn" id="installAppBtn">📲 تثبيت التطبيق</button>
+      <button type="button" class="theme-btn" id="themeBtn">🌙 الوضع الليلي</button>
+      <button type="button" class="lang" id="langBtn">English</button>
+      <button type="button" class="btn alt" id="homeBtn">الرئيسية</button>
+    </div>
+  </header>
 
-    <!-- الصفحة الرئيسية -->
-    <section id="homeView">
-      <div class="hero">
-        <div class="gold">ENGLISH • LEARN • PRACTICE</div>
-        <h1 id="heroTitle">اتعلم الإنجليزية بثقة وابدأ طريق التفوق</h1>
-        <h2 style="margin:0">مرفت الجاويش <span class="gold">| Mervat AlGawish</span></h2>
-        <p id="heroDesc">منصة تعليمية منظمة حسب الصف الدراسي والمنهج، تضم فيديوهات شرح وامتحانات تفاعلية ومتابعة لمستوى الطالب.</p>
-        <span class="badge">نظام اجتياز 50%</span>
-      </div>
+  <section id="homeView">
+    <div class="hero">
+      <div class="gold">ENGLISH • LEARN • PRACTICE</div>
+      <h1 id="heroTitle">اتعلم الإنجليزية بثقة وابدأ طريق التفوق</h1>
+      <h2 style="margin:0">مرفت الجاويش <span class="gold">| Mervat AlGawish</span></h2>
+      <p id="heroDesc">منصة تعليمية منظمة حسب الصف الدراسي والمنهج، تضم فيديوهات شرح وامتحانات تفاعلية ومتابعة لمستوى الطالب.</p>
+      <div class="row"><span class="badge" style="background:#ffffff20;color:white">نظام اجتياز 50%</span></div>
+    </div>
 
-      <div class="card">
-        <h2 style="text-align:center;margin:0 0 6px">اختر طريقة الدخول</h2>
-        <p class="muted" style="text-align:center;margin:0">حدد صفتك للمتابعة إلى المنصة</p>
-
-        <div class="role-stack">
-          <button type="button" class="role-card" id="openStudentRoleBtn">
-            <div class="role-info">
-              <div class="role-icon">🎓</div>
-              <div>
-                <h3>التسجيل كطالب</h3>
-                <p class="muted small" style="margin:0">تسجيل الدخول بحسابك أو إنشاء حساب طالب جديد</p>
-              </div>
+    <div class="section">
+      <h2 style="text-align:center">اختر طريقة الدخول</h2>
+      <p class="muted" style="text-align:center">حدد صفتك للمتابعة إلى المنصة</p>
+      <div class="role-stack">
+        <button type="button" class="role-card" id="openStudentRoleBtn">
+          <div class="role-info">
+            <div class="role-icon">🎓</div>
+            <div>
+              <h3>التسجيل كطالب</h3>
+              <p class="muted small" style="margin:0">تسجيل الدخول بحسابك أو إنشاء حساب طالب جديد</p>
             </div>
-            <span class="btn">دخول ←</span>
-          </button>
-
-          <button type="button" class="role-card teacher" id="openTeacherRoleBtn">
-            <div class="role-info">
-              <div class="role-icon">👩‍🏫</div>
-              <div>
-                <h3>التسجيل كمعلم</h3>
-                <p class="muted small" style="margin:0">إدارة الدروس والامتحانات والكتب ومتابعة الطلاب</p>
-              </div>
-            </div>
-            <span class="btn dark">دخول ←</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid">
-        <div class="feature-card">
-          <div class="feature-icon">🎧</div>
-          <h3 style="margin:8px 0 4px">استمع وافهم</h3>
-          <p class="muted small" style="margin:0">فيديوهات شرح تساعدك تتعلم خطوة بخطوة.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">🧠</div>
-          <h3 style="margin:8px 0 4px">اختبر معلوماتك</h3>
-          <p class="muted small" style="margin:0">امتحانات تفاعلية تثبّت فهمك وتتابع تقدمك.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">🏅</div>
-          <h3 style="margin:8px 0 4px">تابع إنجازك</h3>
-          <p class="muted small" style="margin:0">شاهد تقدمك واحتفل بكل خطوة ناجحة.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- شاشة الدخول وإنشاء الحساب -->
-    <section id="authView" class="hidden">
-      <div class="card" style="max-width:560px;margin:20px auto">
-        <button type="button" class="btn alt" id="backFromAuthBtn">← رجوع</button>
-        <h2 id="authMainTitle" style="margin-top:12px">بوابة الطالب</h2>
-
-        <div id="studentAuth">
-          <div class="tabs">
-            <button type="button" class="tab active" id="studentLoginTab">تسجيل الدخول</button>
-            <button type="button" class="tab" id="studentRegisterTab">إنشاء حساب</button>
           </div>
+          <span class="btn">دخول ←</span>
+        </button>
 
-          <div id="studentLoginForm">
-            <div class="field">
-              <label>رقم الهاتف (11 رقمًا)</label>
-              <input id="loginPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" />
+        <button type="button" class="role-card teacher" id="openTeacherRoleBtn">
+          <div class="role-info">
+            <div class="role-icon">👩‍🏫</div>
+            <div>
+              <h3>التسجيل كمعلم</h3>
+              <p class="muted small" style="margin:0">إدارة الدروس والامتحانات والكتب ومتابعة الطلاب</p>
             </div>
-            <div class="field">
-              <label>كلمة المرور</label>
-              <input id="loginPassword" type="password" placeholder="اكتب كلمة المرور" />
-            </div>
-            <button type="button" class="btn" id="studentLoginBtn">تسجيل الدخول</button>
           </div>
+          <span class="btn dark">دخول ←</span>
+        </button>
+      </div>
+    </div>
 
-          <div id="studentRegisterForm" class="hidden">
-            <div class="field">
-              <label>اسم الطالب بالكامل</label>
-              <input id="studentName" placeholder="اكتب اسمك بالكامل" />
-            </div>
-            <div class="field">
-              <label>رقم الهاتف (11 رقمًا)</label>
-              <input id="studentPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" />
-            </div>
-            <div class="field">
-              <label>كلمة المرور (6 أحرف فأكثر)</label>
-              <input id="studentPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل" />
-            </div>
-            <div class="field">
-              <label>المرحلة الدراسية</label>
-              <select id="studentStage">
-                <option value="prep">إعدادي</option>
-                <option value="sec" selected>ثانوي</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>الصف الدراسي</label>
-              <select id="studentGrade">
-                <option value="prep1">أولى إعدادي</option>
-                <option value="prep2">تانية إعدادي</option>
-                <option value="prep3">تالتة إعدادي</option>
-                <option value="sec1" selected>أولى ثانوي</option>
-                <option value="sec2">تانية ثانوي</option>
-                <option value="sec3">تالتة ثانوي</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>نوع الدراسة</label>
-              <select id="studentSchoolType">
-                <option value="general" selected>عربي</option>
-                <option value="language">لغات</option>
-              </select>
-            </div>
-            <button type="button" class="btn green" id="studentRegisterBtn">إنشاء حساب جديد</button>
-          </div>
+    <div class="grid section">
+      <div class="card feature-card"><div class="feature-icon">🎧</div><h3>استمع وافهم</h3><p class="muted">فيديوهات شرح تساعدك تتعلم خطوة بخطوة.</p></div>
+      <div class="card feature-card"><div class="feature-icon">🧠</div><h3>اختبر معلوماتك</h3><p class="muted">امتحانات تفاعلية تثبّت فهمك وتتابع تقدمك.</p></div>
+      <div class="card feature-card"><div class="feature-icon">🏅</div><h3>تابع إنجازك</h3><p class="muted">شاهد تقدمك واحتفل بكل خطوة ناجحة.</p></div>
+    </div>
+  </section>
+
+  <section id="authView" class="hidden">
+    <div class="card" style="max-width:560px;margin:25px auto">
+      <button type="button" class="btn alt" id="backFromAuthBtn">← رجوع</button>
+      <h2 id="authMainTitle" style="margin-top:12px">بوابة الطالب</h2>
+
+      <div id="studentAuth">
+        <div class="tabs">
+          <button type="button" class="tab active" id="studentLoginTab">تسجيل الدخول</button>
+          <button type="button" class="tab" id="studentRegisterTab">إنشاء حساب</button>
         </div>
 
-        <div id="teacherAuth" class="hidden">
-          <div class="notice">🔐 هذه المنطقة مخصصة للمدرس فقط.</div>
+        <div id="studentLoginForm">
           <div class="field">
-            <label>البريد الإلكتروني للمعلم</label>
-            <input id="teacherEmail" type="email" placeholder="teacher@algawish.com" />
+            <label>رقم الهاتف (11 رقمًا إنجليزيًا فقط)</label>
+            <input id="loginPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx">
           </div>
           <div class="field">
-            <label>كلمة مرور المدرس</label>
-            <input id="teacherPassword" type="password" placeholder="••••••••••" />
+            <label>كلمة المرور</label>
+            <div class="password-wrap">
+              <input id="loginPassword" type="password" placeholder="اكتب كلمة المرور">
+              <button type="button" class="eye-btn" id="toggleLoginPass">👁️</button>
+            </div>
           </div>
-          <button type="button" class="btn dark" id="teacherLoginBtn">دخول لوحة المدرس</button>
+          <button type="button" class="btn" id="studentLoginBtn">تسجيل الدخول</button>
         </div>
 
-        <div id="authMessage"></div>
-      </div>
-    </section>
-
-    <!-- لوحة الطالب -->
-    <section id="gradeView" class="hidden">
-      <div class="row between" style="margin-bottom:14px">
-        <button type="button" class="btn alt" id="studentLogoutBtn">← تسجيل الخروج</button>
-        <span id="currentUser" class="badge"></span>
-      </div>
-
-      <div class="card">
-        <h2 id="dashboardGreeting" style="margin:0 0 6px">أهلاً بك!</h2>
-        <p class="muted" style="margin:0 0 12px">الصف الدراسي: <strong id="gradeTitle"></strong></p>
-        <div class="grid" style="margin-bottom:14px">
-          <div class="stat-box"><b id="dashLessons">0</b><span class="muted small">إجمالي الدروس</span></div>
-          <div class="stat-box"><b id="dashPassed">0</b><span class="muted small">دروس ناجحة (50%+)</span></div>
-          <div class="stat-box"><b id="dashAverage">—</b><span class="muted small">متوسط الدرجات</span></div>
-        </div>
-        <div class="row">
-          <button type="button" class="btn" id="openMyLessonsBtn">📚 دروسي</button>
-          <a id="platformInquiryLink" class="btn alt" href="https://wa.me/201229638516" target="_blank" rel="noopener">💬 استفسار عبر واتساب</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="badge">معلمة اللغة الإنجليزية</span>
-        <h3 style="margin:6px 0 4px">مرفت الجاويش | Mervat AlGawish</h3>
-        <p class="muted small" style="margin:0">شرح مبسّط ومنظّم، ومتابعة مستمرة لمستوى الطلاب في اللغة الإنجليزية.</p>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 10px">📕 الكتب والمذكرات الدراسية</h3>
-        <div id="studentBookList"></div>
-      </div>
-    </section>
-
-    <!-- قائمة دروس الطالب -->
-    <section id="myLessonsView" class="hidden">
-      <div class="row between" style="margin-bottom:14px">
-        <button type="button" class="btn alt" id="backToGradeBtn">← العودة للصف</button>
-        <span id="myLessonsCount" class="badge">0 درس</span>
-      </div>
-      <div class="card">
-        <h2 id="myLessonsTitle" style="margin:0 0 12px">دروسي</h2>
-        <div class="lesson-tools">
-          <input id="lessonSearch" type="search" placeholder="🔎 ابحث عن درس..." />
-          <button type="button" class="lesson-filter active" data-filter="all">الكل</button>
-          <button type="button" class="lesson-filter" data-filter="open">غير مكتمل</button>
-          <button type="button" class="lesson-filter" data-filter="done">ناجح</button>
-        </div>
-        <div id="lessonList"></div>
-      </div>
-    </section>
-
-    <!-- مشاهدة الدرس -->
-    <section id="lessonView" class="hidden">
-      <button type="button" class="btn alt" id="backToMyLessonsFromLessonBtn">← العودة لدروسي</button>
-      <div class="card" style="margin-top:14px">
-        <h2 id="lessonTitle" style="margin:0 0 6px"></h2>
-        <p id="lessonDescription" class="muted"></p>
-        <video id="lessonVideo" class="video" controls playsinline></video>
-        <button type="button" class="btn" id="startExamBtn">ابدأ امتحان الدرس</button>
-      </div>
-    </section>
-
-    <!-- الامتحان -->
-    <section id="examView" class="hidden">
-      <button type="button" class="btn alt" id="backToMyLessonsFromExamBtn">← العودة لدروسي</button>
-      <div class="card" style="margin-top:14px">
-        <h2 id="examTitle" style="margin:0 0 10px"></h2>
-        <div id="examQuestions"></div>
-        <button type="button" class="btn green" id="submitExamBtn">تسليم الامتحان</button>
-        <div id="examFinalResult" class="notice hidden"></div>
-      </div>
-    </section>
-
-    <!-- لوحة المعلم -->
-    <section id="teacherView" class="hidden">
-      <div class="row between" style="margin-bottom:14px">
-        <h2 style="margin:0">لوحة تحكم المعلم</h2>
-        <button type="button" class="btn red" id="teacherLogoutBtn">تسجيل الخروج</button>
-      </div>
-
-      <div class="grid" style="margin-bottom:16px">
-        <div class="stat-box"><b id="tStatStudents">0</b><span class="muted small">الطلاب</span></div>
-        <div class="stat-box"><b id="tStatLessons">0</b><span class="muted small">الدروس</span></div>
-        <div class="stat-box"><b id="tStatBooks">0</b><span class="muted small">الكتب</span></div>
-        <div class="stat-box"><b>50%</b><span class="muted small">نسبة الاجتياز</span></div>
-      </div>
-
-      <div class="tabs">
-        <button type="button" class="tab active" id="tabManageLessons">إدارة الدروس</button>
-        <button type="button" class="tab" id="tabManageBooks">الكتب والملفات</button>
-        <button type="button" class="tab" id="tabManageExam">إنشاء امتحان</button>
-        <button type="button" class="tab" id="tabManageStudents">الطلاب والدرجات</button>
-      </div>
-
-      <div id="teacherContent" class="card">
-        <h3 style="margin:0 0 10px">إضافة درس جديد</h3>
-        <div class="grid">
+        <div id="studentRegisterForm" class="hidden">
+          <div class="field">
+            <label>اسم الطالب بالكامل</label>
+            <input id="studentName" placeholder="اكتب اسمك بالكامل">
+          </div>
+          <div class="field">
+            <label>رقم الهاتف (11 رقمًا إنجليزيًا فقط)</label>
+            <input id="studentPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx">
+          </div>
+          <div class="field">
+            <label>كلمة المرور</label>
+            <div class="password-wrap">
+              <input id="studentPassword" type="password" minlength="6" placeholder="6 أحرف على الأقل">
+              <button type="button" class="eye-btn" id="toggleRegPass">👁️</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>المرحلة الدراسية</label>
+            <select id="studentStage">
+              <option value="">اختر المرحلة</option>
+              <option value="prep">إعدادي</option>
+              <option value="sec" selected>ثانوي</option>
+            </select>
+          </div>
           <div class="field">
             <label>الصف الدراسي</label>
-            <select id="newGrade">
+            <select id="studentGrade">
               <option value="prep1">أولى إعدادي</option>
               <option value="prep2">تانية إعدادي</option>
               <option value="prep3">تالتة إعدادي</option>
@@ -394,630 +184,675 @@
               <option value="sec3">تالتة ثانوي</option>
             </select>
           </div>
-          <div class="field">
-            <label>نوع الدرس</label>
-            <select id="newLessonType">
-              <option value="general" selected>عربي</option>
-              <option value="language">لغات</option>
-              <option value="all">الكل</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>عنوان الدرس</label>
-            <input id="newLessonTitle" placeholder="مثال: Unit 1 Grammar" />
-          </div>
-        </div>
-        <div class="field">
-          <label>وصف الدرس</label>
-          <textarea id="newLessonDesc" rows="2"></textarea>
-        </div>
-        <div class="field">
-          <label>رابط الفيديو (mp4)</label>
-          <input id="newLessonVideoUrl" type="url" placeholder="https://example.com/lesson.mp4" />
-        </div>
-        <button type="button" class="btn" id="saveLessonBtn">حفظ الدرس</button>
-        <div id="lessonAdminMessage"></div>
-        <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)" />
-        <h3 style="margin:0 0 10px">الدروس المضافة</h3>
-        <input id="adminLessonSearch" type="search" placeholder="🔎 ابحث في الدروس..." style="width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:10px;background:var(--white);color:var(--ink)" />
-        <div id="adminLessonList"></div>
-      </div>
-
-      <div id="teacherBooks" class="card hidden">
-        <h3 style="margin:0 0 10px">إضافة كتاب أو مذكرة</h3>
-        <div class="grid">
-          <div class="field">
-            <label>الصف الدراسي</label>
-            <select id="newBookGrade">
-              <option value="prep1">أولى إعدادي</option>
-              <option value="prep2">تانية إعدادي</option>
-              <option value="prep3">تالتة إعدادي</option>
-              <option value="sec1" selected>أولى ثانوي</option>
-              <option value="sec2">تانية ثانوي</option>
-              <option value="sec3">تالتة ثانوي</option>
-            </select>
-          </div>
-          <div class="field">
+          <div class="field" id="schoolTypeField">
             <label>نوع الدراسة</label>
-            <select id="newBookType">
+            <select id="studentSchoolType">
               <option value="general" selected>عربي</option>
               <option value="language">لغات</option>
             </select>
+            <small class="muted">اختيار لغات متاح للصفوف من أولى إعدادي إلى تالتة إعدادي، وللصف الأول الثانوي فقط.</small>
           </div>
-          <div class="field">
-            <label>عنوان الكتاب</label>
-            <input id="newBookTitle" placeholder="مثال: مذكرة المراجعة" />
-          </div>
+          <button type="button" class="btn green" id="studentRegisterBtn">إنشاء حساب جديد</button>
         </div>
-        <div class="field">
-          <label>رابط الملف (PDF)</label>
-          <input id="newBookUrl" type="url" placeholder="https://example.com/book.pdf" />
-        </div>
-        <button type="button" class="btn green" id="saveBookBtn">إضافة الكتاب</button>
-        <div id="bookAdminMessage"></div>
-        <div id="adminBookList" style="margin-top:14px"></div>
       </div>
 
-      <div id="teacherExam" class="card hidden">
-        <h3 style="margin:0 0 10px">إضافة سؤال امتحان</h3>
+      <div id="teacherAuth" class="hidden">
+        <div class="notice">🔐 هذه المنطقة مخصصة للمدرس فقط.</div>
         <div class="field">
-          <label>اختر الدرس</label>
-          <select id="examLessonSelect"></select>
+          <label>كلمة مرور المدرس</label>
+          <div class="password-wrap">
+            <input id="teacherPassword" type="password" placeholder="••••••••••">
+            <button type="button" class="eye-btn" id="toggleTeacherPass">👁️</button>
+          </div>
         </div>
+        <button type="button" class="btn dark" id="teacherLoginBtn">دخول لوحة المدرس</button>
+      </div>
+      <div id="authMessage"></div>
+    </div>
+  </section>
+
+  <section id="gradeView" class="hidden">
+    <div class="row between"><button type="button" class="btn alt" id="studentLogoutBtn">← تسجيل الخروج</button><span id="currentUser" class="badge"></span></div>
+
+    <div class="student-dashboard">
+      <h2 id="dashboardGreeting" style="margin:0">أهلاً بك في رحلتك التعليمية!</h2>
+      <p style="margin:4px 0;color:#e1e9ff">الصف: <strong id="gradeTitle"></strong></p>
+      <div class="dashboard-grid">
+        <div class="dashboard-stat"><b id="dashLessons">0</b><span>إجمالي الدروس</span></div>
+        <div class="dashboard-stat"><b id="dashPassed">0</b><span>دروس اجتزت امتحانها</span></div>
+        <div class="dashboard-stat"><b id="dashAverage">—</b><span>متوسط درجاتك</span></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="btn goldbtn" id="openMyLessonsBtn">دروسي ←</button>
+        <a id="platformInquiryLink" class="btn alt" href="https://wa.me/201229638516" target="_blank" rel="noopener">💬 استفسارات المنصة عبر واتساب</a>
+      </div>
+    </div>
+
+    <div class="section card teacher-profile">
+      <span class="badge">معلمة اللغة الإنجليزية</span>
+      <h2 style="margin:6px 0 4px">مرفت الجاويش | Mervat AlGawish</h2>
+      <p class="muted">شرح مبسّط ومنظّم، متابعة لمستوى الطلاب، وتدريب عملي على مهارات اللغة الإنجليزية وفق المنهج الدراسي.</p>
+    </div>
+
+    <div class="card section">
+      <h2>📕 الكتب والمذكرات الدراسية (PDF)</h2>
+      <div id="studentBookList"></div>
+    </div>
+  </section>
+
+  <section id="myLessonsView" class="hidden">
+    <div class="row between">
+      <button type="button" class="btn alt" id="backToGradeBtn">← العودة للصف</button>
+      <span id="myLessonsCount" class="badge">0 درس</span>
+    </div>
+    <div class="card section">
+      <h2 id="myLessonsTitle">دروسي</h2>
+      <div id="lessonList"></div>
+    </div>
+  </section>
+
+  <section id="lessonView" class="hidden">
+    <button type="button" class="btn alt" id="backToMyLessonsFromLessonBtn">← العودة لدروسي</button>
+    <div class="card section">
+      <h2 id="lessonTitle"></h2>
+      <p id="lessonDescription" class="muted"></p>
+      <video id="lessonVideo" class="video" controls playsinline></video>
+      <button type="button" class="btn" id="startExamBtn">ابدأ امتحان الدرس</button>
+    </div>
+  </section>
+
+  <section id="examView" class="hidden">
+    <button type="button" class="btn alt" id="backToMyLessonsFromExamBtn">← العودة لدروسي</button>
+    <div class="card section">
+      <h2 id="examTitle"></h2>
+      <div id="examQuestions"></div>
+      <button type="button" class="btn green" id="submitExamBtn">تسليم الامتحان</button>
+      <div id="examFinalResult" class="notice hidden"></div>
+    </div>
+  </section>
+
+  <section id="teacherView" class="hidden">
+    <div class="teacher-admin-hero">
+      <div class="gold">MERVAT ALGAWISH • TEACHER SPACE</div>
+      <h1 style="margin:6px 0">أهلاً بكِ في لوحة المعلمة</h1>
+      <button type="button" class="btn goldbtn" id="teacherLogoutBtn">تسجيل الخروج</button>
+    </div>
+
+    <div class="teacher-stat-grid">
+      <div class="teacher-stat"><b id="tStatStudents">0</b><span>الطلاب</span></div>
+      <div class="teacher-stat"><b id="tStatLessons">0</b><span>الدروس</span></div>
+      <div class="teacher-stat"><b id="tStatBooks">0</b><span>الكتب</span></div>
+      <div class="teacher-stat"><b>50%</b><span>نسبة الاجتياز</span></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabManageLessons">إدارة الدروس</button>
+      <button type="button" class="tab" id="tabManageBooks">الكتب والملفات PDF</button>
+      <button type="button" class="tab" id="tabManageExam">إنشاء امتحان</button>
+      <button type="button" class="tab" id="tabManageStudents">الطلاب والدرجات</button>
+    </div>
+
+    <div id="teacherContent" class="card">
+      <h2>إضافة درس جديد</h2>
+      <div class="grid">
         <div class="field">
-          <label>نص السؤال</label>
-          <input id="examQuestionText" placeholder="اكتب السؤال..." />
-        </div>
-        <div class="grid">
-          <div class="field"><label>اختيار 1</label><input id="opt0" /></div>
-          <div class="field"><label>اختيار 2</label><input id="opt1" /></div>
-          <div class="field"><label>اختيار 3</label><input id="opt2" /></div>
-          <div class="field"><label>اختيار 4</label><input id="opt3" /></div>
-        </div>
-        <div class="field">
-          <label>الإجابة الصحيحة</label>
-          <select id="correctOptionIndex">
-            <option value="0">اختيار 1</option>
-            <option value="1">اختيار 2</option>
-            <option value="2">اختيار 3</option>
-            <option value="3">اختيار 4</option>
+          <label>الصف الدراسي</label>
+          <select id="newGrade">
+            <option value="prep1">أولى إعدادي</option>
+            <option value="prep2">تانية إعدادي</option>
+            <option value="prep3">تالتة إعدادي</option>
+            <option value="sec1" selected>أولى ثانوي</option>
+            <option value="sec2">تانية ثانوي</option>
+            <option value="sec3">تالتة ثانوي</option>
           </select>
         </div>
-        <button type="button" class="btn" id="saveExamBtn">حفظ السؤال</button>
-        <div id="examAdminMessage"></div>
-      </div>
-
-      <div id="teacherStudents" class="card hidden">
-        <h3 style="margin:0 0 10px">الطلاب والدرجات</h3>
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الاسم</th>
-                <th>الهاتف</th>
-                <th>الصف</th>
-                <th>النوع</th>
-                <th>الدرجات</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="studentsTableBody"></tbody>
-          </table>
+        <div class="field">
+          <label>نوع الدرس (عربي / لغات)</label>
+          <select id="newLessonType">
+            <option value="general" selected>عربي</option>
+            <option value="language">لغات</option>
+            <option value="all">الكل</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>عنوان الدرس</label>
+          <input id="newLessonTitle">
         </div>
       </div>
-    </section>
+      <div class="field"><label>وصف الدرس</label><textarea id="newLessonDesc" rows="2"></textarea></div>
+      <div class="field"><label>رابط الفيديو (YouTube أو mp4)</label><input id="newLessonVideoUrl" type="url" placeholder="https://..."></div>
+      <button type="button" class="btn" id="saveLessonBtn">حفظ الدرس</button>
+      <div id="lessonAdminMessage"></div>
+      <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+      <h3>الدروس المضافة</h3>
+      <div id="adminLessonList"></div>
+    </div>
 
-    <footer class="footer">
-      <p>معلمة المادة: <strong>مرفت الجاويش | Mervat AlGawish</strong></p>
-      <p>للتواصل مع صاحب المنصة: <strong>01515272692</strong></p>
-      <p>إعداد وتصميم <strong>محمود أبوزايد</strong> — جميع الحقوق محفوظة © 2026</p>
-    </footer>
-  </div>
+    <div id="teacherBooks" class="card hidden">
+      <h2>📕 إضافة كتاب أو مذكرة PDF</h2>
+      <div class="grid">
+        <div class="field">
+          <label>الصف الدراسي</label>
+          <select id="newBookGrade">
+            <option value="prep1">أولى إعدادي</option>
+            <option value="prep2">تانية إعدادي</option>
+            <option value="prep3">تالتة إعدادي</option>
+            <option value="sec1" selected>أولى ثانوي</option>
+            <option value="sec2">تانية ثانوي</option>
+            <option value="sec3">تالتة ثانوي</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>نوع الدراسة</label>
+          <select id="newBookType">
+            <option value="general" selected>عربي</option>
+            <option value="language">لغات</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>عنوان الكتاب / المذكرة</label>
+          <input id="newBookTitle">
+        </div>
+      </div>
+      <div class="field"><label>رابط ملف PDF</label><input id="newBookUrl" type="url" placeholder="https://.../book.pdf"></div>
+      <button type="button" class="btn green" id="saveBookBtn">إضافة الكتاب</button>
+      <div id="bookAdminMessage"></div>
+      <div id="adminBookList" class="book-grid"></div>
+    </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    <div id="teacherExam" class="card hidden">
+      <h2>🧠 إنشاء سؤال امتحان لدرس</h2>
+      <div class="field"><label>اختر الدرس</label><select id="examLessonSelect"></select></div>
+      <div class="field"><label>السؤال</label><input id="examQuestionText"></div>
+      <div class="grid">
+        <div class="field"><label>الاختيار 1</label><input id="opt0"></div>
+        <div class="field"><label>الاختيار 2</label><input id="opt1"></div>
+        <div class="field"><label>الاختيار 3</label><input id="opt2"></div>
+        <div class="field"><label>الاختيار 4</label><input id="opt3"></div>
+      </div>
+      <div class="field">
+        <label>رقم الإجابة الصحيحة</label>
+        <select id="correctOptionIndex">
+          <option value="0">الاختيار 1</option>
+          <option value="1">الاختيار 2</option>
+          <option value="2">الاختيار 3</option>
+          <option value="3">الاختيار 4</option>
+        </select>
+      </div>
+      <button type="button" class="btn" id="saveExamBtn">حفظ السؤال</button>
+      <div id="examAdminMessage"></div>
+    </div>
 
-    let sb = null;
-    try {
-      if (window.supabase && SUPABASE_URL && !SUPABASE_URL.startsWith("YOUR_")) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (e) {
-      console.warn("Supabase init error:", e);
-    }
+    <div id="teacherStudents" class="card hidden">
+      <h2>👥 الطلاب والدرجات</h2>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>الصف</th>
+              <th>النوع</th>
+              <th>الدرجات</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-    const GRADE_LABELS = {
-      prep1: "أولى إعدادي",
-      prep2: "تانية إعدادي",
-      prep3: "تالتة إعدادي",
-      sec1: "أولى ثانوي",
-      sec2: "تانية ثانوي",
-      sec3: "تالتة ثانوي"
-    };
+  <footer class="footer">
+    <p>معلمة المادة: <strong>مرفت الجاويش | Mervat AlGawish</strong></p>
+    <p>للتواصل مع صاحب المنصة: <strong>01515272692</strong></p>
+    <p>إعداد وتصميم <strong>محمود أبوزايد</strong> — جميع الحقوق محفوظة © 2026</p>
+  </footer>
+</div>
 
-    let activeStudent = null;
-    let currentLesson = null;
-    let activeFilter = "all";
-    let selectedAnswers = {};
-    let lessonsCache = [];
-    let booksCache = [];
-    let examsCache = {};
-    let studentsCache = [];
-    let deferredPrompt = null;
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ضع بيانات مشروع Supabase الخاصة بك هنا:
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+// كلمة مرور المعلم (يمكنك تغييرها كما تشاء)
+const TEACHER_PASSCODE = "algawish2026";
+// حساب داخلي يستخدم لربط المعلم بجلسة Supabase بعد التحقق من كلمة المرور
+const TEACHER_INTERNAL_EMAIL = "teacher-admin@algawish-academy.local";
 
-    function onClick(id, handler) {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("click", handler);
-    }
+let sb = null;
+try {
+  if (window.supabase && SUPABASE_URL && !SUPABASE_URL.startsWith("YOUR_")) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) {
+  console.warn("Supabase init skipped:", e);
+}
 
-    const views = ["homeView", "authView", "gradeView", "myLessonsView", "lessonView", "examView", "teacherView"];
-    function showView(viewId) {
-      views.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", id !== viewId);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+const GRADE_LABELS = {
+  prep1: "أولى إعدادي",
+  prep2: "تانية إعدادي",
+  prep3: "تالتة إعدادي",
+  sec1: "أولى ثانوي",
+  sec2: "تانية ثانوي",
+  sec3: "تالتة ثانوي"
+};
 
-    function setAuthMsg(type, text) {
-      const box = document.getElementById("authMessage");
-      if (box) box.innerHTML = text ? `<div class="notice ${type}">${text}</div>` : "";
-    }
+let activeStudent = null;
+let currentLesson = null;
+let selectedAnswers = {};
+let lessonsCache = [];
+let booksCache = [];
+let examsCache = {};
+let studentsCache = [];
+let deferredPrompt = null;
 
-    function ensureSupabase() {
-      if (!sb) {
-        setAuthMsg("error", "ضع SUPABASE_URL و SUPABASE_ANON_KEY الحقيقيين في الكود أولاً.");
-        return false;
-      }
-      return true;
-    }
+function onClick(id, fn) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("click", fn);
+}
 
-    // زر تثبيت التطبيق PWA
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById("installAppBtn");
-      if (btn) btn.classList.remove("hidden");
+const views = ["homeView", "authView", "gradeView", "myLessonsView", "lessonView", "examView", "teacherView"];
+function showView(viewId) {
+  views.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", id !== viewId);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setAuthMsg(type, text) {
+  const box = document.getElementById("authMessage");
+  if (box) box.innerHTML = text ? `<div class="notice ${type}">${text}</div>` : "";
+}
+
+// زر تثبيت التطبيق PWA
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+onClick("installAppBtn", async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  } else {
+    alert("لإضافة المنصة كتطبيق على هاتفك أو جهازك: افتح قائمة المتصفح (⋮) واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».");
+  }
+});
+
+// الوضع الليلي والنهاري واللغة والرئيسية
+onClick("homeBtn", () => showView("homeView"));
+onClick("backFromAuthBtn", () => showView("homeView"));
+
+onClick("themeBtn", function () {
+  document.body.classList.toggle("dark-mode");
+  this.textContent = document.body.classList.contains("dark-mode") ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+});
+
+onClick("langBtn", function () {
+  const toEn = document.documentElement.lang === "ar";
+  document.documentElement.lang = toEn ? "en" : "ar";
+  document.documentElement.dir = toEn ? "ltr" : "rtl";
+  this.textContent = toEn ? "العربية" : "English";
+  document.getElementById("heroTitle").textContent = toEn
+    ? "Learn English with confidence and start your path to excellence"
+    : "اتعلم الإنجليزية بثقة وابدأ طريق التفوق";
+  document.getElementById("heroDesc").textContent = toEn
+    ? "A curriculum-based learning platform with lesson videos, interactive exams and student progress tracking."
+    : "منصة تعليمية منظمة حسب الصف الدراسي والمنهج، تضم فيديوهات شرح وامتحانات تفاعلية ومتابعة لمستوى الطالب.";
+});
+
+// اختيار الدور (طالب / معلم)
+onClick("openStudentRoleBtn", () => {
+  setAuthMsg("", "");
+  document.getElementById("authMainTitle").textContent = "بوابة الطالب";
+  document.getElementById("studentAuth").classList.remove("hidden");
+  document.getElementById("teacherAuth").classList.add("hidden");
+  showView("authView");
+});
+
+onClick("openTeacherRoleBtn", () => {
+  setAuthMsg("", "");
+  document.getElementById("authMainTitle").textContent = "بوابة المعلم";
+  document.getElementById("studentAuth").classList.add("hidden");
+  document.getElementById("teacherAuth").classList.remove("hidden");
+  showView("authView");
+});
+
+// تبويبات الطالب وإظهار كلمة المرور
+onClick("studentLoginTab", () => {
+  setAuthMsg("", "");
+  document.getElementById("studentLoginTab").classList.add("active");
+  document.getElementById("studentRegisterTab").classList.remove("active");
+  document.getElementById("studentLoginForm").classList.remove("hidden");
+  document.getElementById("studentRegisterForm").classList.add("hidden");
+});
+
+onClick("studentRegisterTab", () => {
+  setAuthMsg("", "");
+  document.getElementById("studentRegisterTab").classList.add("active");
+  document.getElementById("studentLoginTab").classList.remove("active");
+  document.getElementById("studentRegisterForm").classList.remove("hidden");
+  document.getElementById("studentLoginForm").classList.add("hidden");
+});
+
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  inp.type = inp.type === "password" ? "text" : "password";
+  btn.textContent = inp.type === "password" ? "👁️" : "🙈";
+}
+onClick("toggleLoginPass", function () { togglePass("loginPassword", this); });
+onClick("toggleRegPass", function () { togglePass("studentPassword", this); });
+onClick("toggleTeacherPass", function () { togglePass("teacherPassword", this); });
+
+// تسجيل حساب طالب جديد (signUp أولاً ثم insert بمعرّف auth.uid())
+onClick("studentRegisterBtn", async () => {
+  if (!sb) { setAuthMsg("error", "أضف بيانات Supabase أولاً."); return; }
+  setAuthMsg("", "");
+  const full_name = document.getElementById("studentName").value.trim();
+  const phone = document.getElementById("studentPhone").value.replace(/\D/g, "").slice(0, 11);
+  const password = document.getElementById("studentPassword").value;
+  const stage = document.getElementById("studentStage").value;
+  const grade = document.getElementById("studentGrade").value;
+  const study_type = document.getElementById("studentSchoolType").value;
+
+  if (!full_name || phone.length !== 11 || password.length < 6 || !stage) {
+    setAuthMsg("error", "أدخل الاسم، ورقم هاتف من 11 رقمًا، وكلمة مرور 6 أحرف على الأقل، واختر المرحلة.");
+    return;
+  }
+
+  const email = `${phone}@algawish-academy.local`;
+  const { data, error } = await sb.auth.signUp({ email, password });
+  if (error) { setAuthMsg("error", "تعذر إنشاء الحساب: " + error.message); return; }
+
+  const uid = data.user?.id;
+  if (!uid) { setAuthMsg("error", "تعذر الحصول على معرّف الحساب."); return; }
+
+  if (!data.session) {
+    const { error: loginErr } = await sb.auth.signInWithPassword({ email, password });
+    if (loginErr) { setAuthMsg("error", "أوقف Confirm email في Supabase ثم جرّب مرة أخرى."); return; }
+  }
+
+  const record = { id: uid, full_name, phone, password, stage, grade, study_type, scores: {} };
+  const { error: insErr } = await sb.from("students").insert([record]);
+  if (insErr) { setAuthMsg("error", "تعذر حفظ بيانات الطالب: " + insErr.message); return; }
+
+  activeStudent = record;
+  await openStudentView();
+});
+
+// تسجيل دخول الطالب
+onClick("studentLoginBtn", async () => {
+  if (!sb) { setAuthMsg("error", "أضف بيانات Supabase أولاً."); return; }
+  setAuthMsg("", "");
+  const phone = document.getElementById("loginPhone").value.replace(/\D/g, "").slice(0, 11);
+  const password = document.getElementById("loginPassword").value;
+  if (phone.length !== 11 || !password) { setAuthMsg("error", "أدخل رقم الهاتف (11 رقمًا) وكلمة المرور."); return; }
+
+  const email = `${phone}@algawish-academy.local`;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) { setAuthMsg("error", "رقم الهاتف أو كلمة المرور غير صحيحة."); return; }
+
+  const { data: prof, error: profErr } = await sb.from("students").select("*").eq("id", data.user.id).single();
+  if (profErr || !prof) { setAuthMsg("error", "تعذر جلب بيانات الطالب: " + (profErr ? profErr.message : "")); return; }
+
+  activeStudent = prof;
+  await openStudentView();
+});
+
+// تسجيل دخول المعلم بكلمة مرور مباشرة (بدون طلب إيميل من المعلم)
+onClick("teacherLoginBtn", async () => {
+  setAuthMsg("", "");
+  const pass = document.getElementById("teacherPassword").value;
+  if (pass !== TEACHER_PASSCODE) {
+    setAuthMsg("error", "كلمة مرور المدرس غير صحيحة.");
+    return;
+  }
+  if (sb) {
+    await sb.auth.signInWithPassword({ email: TEACHER_INTERNAL_EMAIL, password: TEACHER_PASSCODE }).catch(() => {});
+    await loadAllData();
+  }
+  renderTeacherUI();
+  showView("teacherView");
+});
+
+async function loadAllData() {
+  if (!sb) return;
+  const [{ data: l }, { data: b }, { data: e }, { data: s }] = await Promise.all([
+    sb.from("lessons").select("*").order("created_at", { ascending: false }),
+    sb.from("books").select("*").order("created_at", { ascending: false }),
+    sb.from("exams").select("*"),
+    sb.from("students").select("*").order("created_at", { ascending: false })
+  ]);
+  lessonsCache = l || [];
+  booksCache = b || [];
+  studentsCache = s || [];
+  examsCache = {};
+  (e || []).forEach(row => {
+    if (!examsCache[row.lesson_id]) examsCache[row.lesson_id] = [];
+    examsCache[row.lesson_id].push(row);
+  });
+}
+
+async function openStudentView() {
+  await loadAllData();
+  const gradeLabel = GRADE_LABELS[activeStudent.grade] || activeStudent.grade;
+  const typeLabel = activeStudent.study_type === "language" ? "لغات" : "عربي";
+  document.getElementById("currentUser").textContent = `${activeStudent.full_name} • ${gradeLabel}`;
+  document.getElementById("dashboardGreeting").textContent = `أهلاً بك يا ${activeStudent.full_name}!`;
+  document.getElementById("gradeTitle").textContent = `${gradeLabel} (${typeLabel})`;
+
+  const myLessons = lessonsCache.filter(l => l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all"));
+  const scores = activeStudent.scores || {};
+  const passed = myLessons.filter(l => Number(scores[l.id] || 0) >= 50).length;
+  const vals = Object.values(scores).map(Number).filter(n => !isNaN(n));
+  document.getElementById("dashLessons").textContent = myLessons.length;
+  document.getElementById("dashPassed").textContent = passed;
+  document.getElementById("dashAverage").textContent = vals.length ? `${Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)}%` : "—";
+
+  const msg = encodeURIComponent(`مرحباً، أنا الطالب ${activeStudent.full_name} (${gradeLabel} - ${typeLabel})، هاتف: ${activeStudent.phone}`);
+  document.getElementById("platformInquiryLink").href = `https://wa.me/201229638516?text=${msg}`;
+
+  const myBooks = booksCache.filter(b => b.grade === activeStudent.grade && (b.study_type === activeStudent.study_type || b.study_type === "all"));
+  document.getElementById("studentBookList").innerHTML = myBooks.length
+    ? `<div class="book-grid">${myBooks.map(b => `<div class="book-card"><div><b>${b.title}</b></div><a class="btn alt" href="${b.file_url}" target="_blank" rel="noopener">فتح الكتاب</a></div>`).join("")}</div>`
+    : `<div class="empty">لا توجد كتب مضافة لهذا الصف حالياً.</div>`;
+
+  showView("gradeView");
+}
+
+onClick("openMyLessonsBtn", () => {
+  const myLessons = lessonsCache.filter(l => l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all"));
+  document.getElementById("myLessonsTitle").textContent = `دروس ${GRADE_LABELS[activeStudent.grade] || activeStudent.grade}`;
+  document.getElementById("myLessonsCount").textContent = `${myLessons.length} درس`;
+  document.getElementById("lessonList").innerHTML = myLessons.length
+    ? myLessons.map(l => {
+        const sc = (activeStudent.scores || {})[l.id];
+        return `<div class="lesson">
+          <div><b>${l.title}</b><div class="muted small">${l.description || ""}</div>${sc !== undefined ? `<span class="badge">الدرجة: ${sc}%</span>` : ""}</div>
+          <button type="button" class="btn" onclick="startLesson('${l.id}')">مشاهدة</button>
+        </div>`;
+      }).join("")
+    : `<div class="empty">لا توجد دروس متاحة حالياً.</div>`;
+  showView("myLessonsView");
+});
+
+window.startLesson = function (id) {
+  currentLesson = lessonsCache.find(l => l.id === id);
+  if (!currentLesson) return;
+  document.getElementById("lessonTitle").textContent = currentLesson.title;
+  document.getElementById("lessonDescription").textContent = currentLesson.description || "";
+  document.getElementById("lessonVideo").src = currentLesson.video_url || "";
+  showView("lessonView");
+};
+
+onClick("startExamBtn", () => {
+  if (!currentLesson) return;
+  const qs = examsCache[currentLesson.id] || [];
+  selectedAnswers = {};
+  document.getElementById("examTitle").textContent = `امتحان: ${currentLesson.title}`;
+  document.getElementById("examFinalResult").classList.add("hidden");
+  document.getElementById("submitExamBtn").disabled = false;
+  document.getElementById("examQuestions").innerHTML = qs.length
+    ? qs.map((q, i) => `
+        <div class="question">
+          <b>${i + 1}. ${q.question_text}</b>
+          ${(q.options || []).map((opt, oi) => `
+            <label class="option"><input type="radio" name="q_${q.id}" onchange="selectedAnswers['${q.id}']=${oi}"> ${opt}</label>
+          `).join("")}
+        </div>
+      `).join("")
+    : `<div class="empty">لا توجد أسئلة لهذا الدرس بعد.</div>`;
+  showView("examView");
+});
+
+onClick("submitExamBtn", async () => {
+  if (!currentLesson || !sb) return;
+  const qs = examsCache[currentLesson.id] || [];
+  if (!qs.length) return;
+  let correct = 0;
+  qs.forEach(q => { if (Number(selectedAnswers[q.id]) === Number(q.correct_index)) correct++; });
+  const pct = Math.round((correct / qs.length) * 100);
+  const updated = Object.assign({}, activeStudent.scores || {}, { [currentLesson.id]: pct });
+  await sb.from("students").update({ scores: updated }).eq("id", activeStudent.id);
+  activeStudent.scores = updated;
+  const res = document.getElementById("examFinalResult");
+  res.className = `notice ${pct >= 50 ? "ok" : "error"}`;
+  res.textContent = `نتيجتك: ${pct}% — ${pct >= 50 ? "ناجح (اجتزت 50%)" : "تحتاج مراجعة الدرس"}`;
+  document.getElementById("submitExamBtn").disabled = true;
+});
+
+onClick("backToGradeBtn", () => openStudentView());
+onClick("backToMyLessonsFromLessonBtn", () => showView("myLessonsView"));
+onClick("backToMyLessonsFromExamBtn", () => showView("myLessonsView"));
+
+async function doLogout() {
+  if (sb) await sb.auth.signOut().catch(() => {});
+  activeStudent = null;
+  showView("homeView");
+}
+onClick("studentLogoutBtn", doLogout);
+onClick("teacherLogoutBtn", doLogout);
+
+// تبويبات ولوحة المعلم
+const tTabs = [
+  { btn: "tabManageLessons", sec: "teacherContent", fn: null },
+  { btn: "tabManageBooks", sec: "teacherBooks", fn: null },
+  { btn: "tabManageExam", sec: "teacherExam", fn: fillExamSelect },
+  { btn: "tabManageStudents", sec: "teacherStudents", fn: renderStudents }
+];
+tTabs.forEach(item => {
+  onClick(item.btn, () => {
+    tTabs.forEach(x => {
+      document.getElementById(x.btn).classList.remove("active");
+      document.getElementById(x.sec).classList.add("hidden");
     });
+    document.getElementById(item.btn).classList.add("active");
+    document.getElementById(item.sec).classList.remove("hidden");
+    if (item.fn) item.fn();
+  });
+});
 
-    onClick("installAppBtn", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      const btn = document.getElementById("installAppBtn");
-      if (btn) btn.classList.add("hidden");
-    });
+function renderTeacherUI() {
+  document.getElementById("tStatStudents").textContent = studentsCache.length;
+  document.getElementById("tStatLessons").textContent = lessonsCache.length;
+  document.getElementById("tStatBooks").textContent = booksCache.length;
 
-    // أزرار التنقل الرئيسية والوضع الليلي واللغة
-    onClick("homeBtn", () => showView("homeView"));
-    onClick("backFromAuthBtn", () => showView("homeView"));
+  document.getElementById("adminLessonList").innerHTML = lessonsCache.length
+    ? lessonsCache.map(l => `<div class="lesson"><div><b>${l.title}</b> <span class="muted small">(${GRADE_LABELS[l.grade] || l.grade})</span></div><button type="button" class="btn red" onclick="delLesson('${l.id}')">حذف</button></div>`).join("")
+    : `<div class="empty">لا توجد دروس.</div>`;
 
-    onClick("themeBtn", function () {
-      document.body.classList.toggle("dark-mode");
-      this.textContent = document.body.classList.contains("dark-mode") ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
-    });
+  document.getElementById("adminBookList").innerHTML = booksCache.length
+    ? booksCache.map(b => `<div class="book-card"><div><b>${b.title}</b> <span class="muted small">(${GRADE_LABELS[b.grade] || b.grade})</span></div><button type="button" class="btn red" onclick="delBook('${b.id}')">حذف</button></div>`).join("")
+    : `<div class="empty">لا توجد كتب.</div>`;
+}
 
-    onClick("langBtn", function () {
-      const toEn = document.documentElement.lang === "ar";
-      document.documentElement.lang = toEn ? "en" : "ar";
-      document.documentElement.dir = toEn ? "ltr" : "rtl";
-      this.textContent = toEn ? "العربية" : "English";
-      document.getElementById("heroTitle").textContent = toEn
-        ? "Learn English with confidence and start your path to excellence"
-        : "اتعلم الإنجليزية بثقة وابدأ طريق التفوق";
-      document.getElementById("heroDesc").textContent = toEn
-        ? "A curriculum-based learning platform with lesson videos, interactive exams and student progress tracking."
-        : "منصة تعليمية منظمة حسب الصف الدراسي والمنهج، تضم فيديوهات شرح وامتحانات تفاعلية ومتابعة لمستوى الطالب.";
-    });
+onClick("saveLessonBtn", async () => {
+  if (!sb) return;
+  const grade = document.getElementById("newGrade").value;
+  const study_type = document.getElementById("newLessonType").value;
+  const title = document.getElementById("newLessonTitle").value.trim();
+  const description = document.getElementById("newLessonDesc").value.trim();
+  const video_url = document.getElementById("newLessonVideoUrl").value.trim();
+  const msg = document.getElementById("lessonAdminMessage");
+  if (!title || !video_url) { msg.innerHTML = `<div class="notice error">أدخل عنوان الدرس ورابط الفيديو.</div>`; return; }
+  const { error } = await sb.from("lessons").insert([{ grade, study_type, title, description, video_url }]);
+  msg.innerHTML = error ? `<div class="notice error">${error.message}</div>` : `<div class="notice ok">تم حفظ الدرس.</div>`;
+  await loadAllData();
+  renderTeacherUI();
+});
 
-    // اختيار طالب أو معلم
-    onClick("openStudentRoleBtn", () => {
-      setAuthMsg("", "");
-      document.getElementById("authMainTitle").textContent = "بوابة الطالب";
-      document.getElementById("studentAuth").classList.remove("hidden");
-      document.getElementById("teacherAuth").classList.add("hidden");
-      showView("authView");
-    });
+window.delLesson = async function (id) {
+  if (!sb) return;
+  await sb.from("lessons").delete().eq("id", id);
+  await loadAllData();
+  renderTeacherUI();
+};
 
-    onClick("openTeacherRoleBtn", () => {
-      setAuthMsg("", "");
-      document.getElementById("authMainTitle").textContent = "بوابة المعلم";
-      document.getElementById("studentAuth").classList.add("hidden");
-      document.getElementById("teacherAuth").classList.remove("hidden");
-      showView("authView");
-    });
+onClick("saveBookBtn", async () => {
+  if (!sb) return;
+  const grade = document.getElementById("newBookGrade").value;
+  const study_type = document.getElementById("newBookType").value;
+  const title = document.getElementById("newBookTitle").value.trim();
+  const file_url = document.getElementById("newBookUrl").value.trim();
+  const msg = document.getElementById("bookAdminMessage");
+  if (!title || !file_url) { msg.innerHTML = `<div class="notice error">أدخل عنوان الكتاب ورابط الملف.</div>`; return; }
+  const { error } = await sb.from("books").insert([{ grade, study_type, title, file_url }]);
+  msg.innerHTML = error ? `<div class="notice error">${error.message}</div>` : `<div class="notice ok">تم إضافة الكتاب.</div>`;
+  await loadAllData();
+  renderTeacherUI();
+});
 
-    // تبويبات تسجيل الدخول وإنشاء الحساب للطالب
-    onClick("studentLoginTab", () => {
-      setAuthMsg("", "");
-      document.getElementById("studentLoginTab").classList.add("active");
-      document.getElementById("studentRegisterTab").classList.remove("active");
-      document.getElementById("studentLoginForm").classList.remove("hidden");
-      document.getElementById("studentRegisterForm").classList.add("hidden");
-    });
+window.delBook = async function (id) {
+  if (!sb) return;
+  await sb.from("books").delete().eq("id", id);
+  await loadAllData();
+  renderTeacherUI();
+};
 
-    onClick("studentRegisterTab", () => {
-      setAuthMsg("", "");
-      document.getElementById("studentRegisterTab").classList.add("active");
-      document.getElementById("studentLoginTab").classList.remove("active");
-      document.getElementById("studentRegisterForm").classList.remove("hidden");
-      document.getElementById("studentLoginForm").classList.add("hidden");
-    });
+function fillExamSelect() {
+  document.getElementById("examLessonSelect").innerHTML = lessonsCache
+    .map(l => `<option value="${l.id}">${l.title} (${GRADE_LABELS[l.grade] || l.grade})</option>`).join("");
+}
 
-    // إنشاء حساب طالب جديد
-    onClick("studentRegisterBtn", async () => {
-      if (!ensureSupabase()) return;
-      setAuthMsg("", "");
-      const full_name = document.getElementById("studentName").value.trim();
-      const phone = document.getElementById("studentPhone").value.replace(/\D/g, "").slice(0, 11);
-      const password = document.getElementById("studentPassword").value;
-      const stage = document.getElementById("studentStage").value;
-      const grade = document.getElementById("studentGrade").value;
-      const study_type = document.getElementById("studentSchoolType").value;
+onClick("saveExamBtn", async () => {
+  if (!sb) return;
+  const lesson_id = document.getElementById("examLessonSelect").value;
+  const question_text = document.getElementById("examQuestionText").value.trim();
+  const options = [0, 1, 2, 3].map(i => document.getElementById("opt" + i).value.trim()).filter(Boolean);
+  const correct_index = Number(document.getElementById("correctOptionIndex").value);
+  const msg = document.getElementById("examAdminMessage");
+  if (!lesson_id || !question_text || options.length < 2) { msg.innerHTML = `<div class="notice error">أدخل السؤال وخيارين على الأقل.</div>`; return; }
+  const { error } = await sb.from("exams").insert([{ lesson_id, question_text, options, correct_index }]);
+  msg.innerHTML = error ? `<div class="notice error">${error.message}</div>` : `<div class="notice ok">تم حفظ السؤال.</div>`;
+  await loadAllData();
+});
 
-      if (!full_name || phone.length !== 11 || password.length < 6) {
-        setAuthMsg("error", "أدخل الاسم، ورقم هاتف من 11 رقمًا، وكلمة مرور 6 أحرف على الأقل.");
-        return;
-      }
+function renderStudents() {
+  document.getElementById("studentsTableBody").innerHTML = studentsCache.length
+    ? studentsCache.map(s => {
+        const vals = Object.values(s.scores || {});
+        return `<tr>
+          <td>${s.full_name || "—"}</td>
+          <td>${s.phone}</td>
+          <td>${GRADE_LABELS[s.grade] || s.grade}</td>
+          <td>${s.study_type === "language" ? "لغات" : "عربي"}</td>
+          <td>${vals.length ? vals.map(v => v + "%").join("، ") : "—"}</td>
+          <td><button type="button" class="btn red" onclick="delStudent('${s.id}')">حذف</button></td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="6" class="empty">لا يوجد طلاب.</td></tr>`;
+}
 
-      const email = `${phone}@algawish-academy.local`;
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) {
-        setAuthMsg("error", "تعذر إنشاء الحساب: " + error.message);
-        return;
-      }
-
-      const uid = data.user?.id;
-      if (!uid) {
-        setAuthMsg("error", "تعذر الحصول على معرّف المستخدم.");
-        return;
-      }
-
-      if (!data.session) {
-        const { error: loginErr } = await sb.auth.signInWithPassword({ email, password });
-        if (loginErr) {
-          setAuthMsg("error", "تأكد من إيقاف Confirm email في Supabase ثم جرّب مرة أخرى.");
-          return;
-        }
-      }
-
-      const studentRecord = { id: uid, full_name, phone, password, stage, grade, study_type, scores: {} };
-      const { error: insErr } = await sb.from("students").insert([studentRecord]);
-      if (insErr) {
-        setAuthMsg("error", "تعذر حفظ بيانات الطالب: " + insErr.message);
-        return;
-      }
-
-      activeStudent = studentRecord;
-      await openStudentView();
-    });
-
-    // تسجيل دخول الطالب
-    onClick("studentLoginBtn", async () => {
-      if (!ensureSupabase()) return;
-      setAuthMsg("", "");
-      const phone = document.getElementById("loginPhone").value.replace(/\D/g, "").slice(0, 11);
-      const password = document.getElementById("loginPassword").value;
-
-      if (phone.length !== 11 || !password) {
-        setAuthMsg("error", "أدخل رقم الهاتف (11 رقمًا) وكلمة المرور.");
-        return;
-      }
-
-      const email = `${phone}@algawish-academy.local`;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        setAuthMsg("error", "رقم الهاتف أو كلمة المرور غير صحيحة.");
-        return;
-      }
-
-      const { data: prof, error: profErr } = await sb.from("students").select("*").eq("id", data.user.id).single();
-      if (profErr || !prof) {
-        setAuthMsg("error", "تعذر جلب بيانات الطالب: " + (profErr ? profErr.message : ""));
-        return;
-      }
-
-      activeStudent = prof;
-      await openStudentView();
-    });
-
-    // تسجيل دخول المعلم
-    onClick("teacherLoginBtn", async () => {
-      if (!ensureSupabase()) return;
-      setAuthMsg("", "");
-      const email = document.getElementById("teacherEmail").value.trim();
-      const password = document.getElementById("teacherPassword").value;
-      if (!email || !password) {
-        setAuthMsg("error", "أدخل البريد الإلكتروني وكلمة المرور.");
-        return;
-      }
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        setAuthMsg("error", "بيانات دخول المعلم غير صحيحة.");
-        return;
-      }
-      await loadAllData();
-      renderTeacherUI();
-      showView("teacherView");
-    });
-
-    async function loadAllData() {
-      if (!sb) return;
-      const [{ data: l }, { data: b }, { data: e }, { data: s }] = await Promise.all([
-        sb.from("lessons").select("*").order("created_at", { ascending: false }),
-        sb.from("books").select("*").order("created_at", { ascending: false }),
-        sb.from("exams").select("*"),
-        sb.from("students").select("*").order("created_at", { ascending: false })
-      ]);
-      lessonsCache = l || [];
-      booksCache = b || [];
-      studentsCache = s || [];
-      examsCache = {};
-      (e || []).forEach(row => {
-        if (!examsCache[row.lesson_id]) examsCache[row.lesson_id] = [];
-        examsCache[row.lesson_id].push(row);
-      });
-    }
-
-    async function openStudentView() {
-      await loadAllData();
-      const gradeLabel = GRADE_LABELS[activeStudent.grade] || activeStudent.grade;
-      const typeLabel = activeStudent.study_type === "language" ? "لغات" : "عربي";
-      document.getElementById("currentUser").textContent = `${activeStudent.full_name} • ${gradeLabel}`;
-      document.getElementById("dashboardGreeting").textContent = `أهلاً بك يا ${activeStudent.full_name}!`;
-      document.getElementById("gradeTitle").textContent = `${gradeLabel} (${typeLabel})`;
-
-      const myLessons = lessonsCache.filter(l => l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all"));
-      const scores = activeStudent.scores || {};
-      const passedCount = myLessons.filter(l => Number(scores[l.id] || 0) >= 50).length;
-      const vals = Object.values(scores).map(Number).filter(n => !isNaN(n));
-      document.getElementById("dashLessons").textContent = myLessons.length;
-      document.getElementById("dashPassed").textContent = passedCount;
-      document.getElementById("dashAverage").textContent = vals.length ? `${Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)}%` : "—";
-
-      const msg = encodeURIComponent(`مرحباً، أنا الطالب ${activeStudent.full_name} (${gradeLabel} - ${typeLabel})، هاتف: ${activeStudent.phone}`);
-      document.getElementById("platformInquiryLink").href = `https://wa.me/201229638516?text=${msg}`;
-
-      const myBooks = booksCache.filter(b => b.grade === activeStudent.grade && (b.study_type === activeStudent.study_type || b.study_type === "all"));
-      document.getElementById("studentBookList").innerHTML = myBooks.length
-        ? myBooks.map(b => `<div class="lesson"><div><b>${b.title}</b></div><a class="btn alt" href="${b.file_url}" target="_blank" rel="noopener">فتح الكتاب</a></div>`).join("")
-        : `<p class="muted">لا توجد كتب مضافة لهذا الصف حالياً.</p>`;
-
-      showView("gradeView");
-    }
-
-    function renderStudentLessonsList() {
-      const q = (document.getElementById("lessonSearch").value || "").trim().toLowerCase();
-      const scores = activeStudent.scores || {};
-      const list = lessonsCache.filter(l => {
-        const matchGrade = l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all");
-        const matchSearch = !q || l.title.toLowerCase().includes(q);
-        const passed = Number(scores[l.id] || 0) >= 50;
-        const matchFilter = activeFilter === "all" || (activeFilter === "done" && passed) || (activeFilter === "open" && !passed);
-        return matchGrade && matchSearch && matchFilter;
-      });
-
-      document.getElementById("myLessonsCount").textContent = `${list.length} درس`;
-      document.getElementById("lessonList").innerHTML = list.length
-        ? list.map(l => {
-            const sc = scores[l.id];
-            return `<div class="lesson">
-              <div><b>${l.title}</b><div class="muted small">${l.description || ""}</div>${sc !== undefined ? `<span class="badge">الدرجة: ${sc}%</span>` : ""}</div>
-              <button type="button" class="btn" onclick="startLesson('${l.id}')">مشاهدة</button>
-            </div>`;
-          }).join("")
-        : `<p class="muted">لا توجد دروس متاحة حالياً.</p>`;
-    }
-
-    onClick("openMyLessonsBtn", () => {
-      document.getElementById("myLessonsTitle").textContent = `دروس ${GRADE_LABELS[activeStudent.grade] || activeStudent.grade}`;
-      renderStudentLessonsList();
-      showView("myLessonsView");
-    });
-
-    const searchInp = document.getElementById("lessonSearch");
-    if (searchInp) searchInp.addEventListener("input", renderStudentLessonsList);
-
-    document.querySelectorAll(".lesson-filter").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".lesson-filter").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeFilter = btn.dataset.filter;
-        renderStudentLessonsList();
-      });
-    });
-
-    window.startLesson = function (id) {
-      currentLesson = lessonsCache.find(l => l.id === id);
-      if (!currentLesson) return;
-      document.getElementById("lessonTitle").textContent = currentLesson.title;
-      document.getElementById("lessonDescription").textContent = currentLesson.description || "";
-      document.getElementById("lessonVideo").src = currentLesson.video_url || "";
-      showView("lessonView");
-    };
-
-    onClick("startExamBtn", () => {
-      if (!currentLesson) return;
-      const qs = examsCache[currentLesson.id] || [];
-      selectedAnswers = {};
-      document.getElementById("examTitle").textContent = `امتحان: ${currentLesson.title}`;
-      document.getElementById("examFinalResult").classList.add("hidden");
-      document.getElementById("submitExamBtn").disabled = false;
-      document.getElementById("examQuestions").innerHTML = qs.length
-        ? qs.map((q, i) => `
-            <div class="question">
-              <b>${i + 1}. ${q.question_text}</b>
-              ${(q.options || []).map((opt, oi) => `
-                <label class="option"><input type="radio" name="q_${q.id}" onchange="selectedAnswers['${q.id}']=${oi}" /> ${opt}</label>
-              `).join("")}
-            </div>
-          `).join("")
-        : `<p class="muted">لا توجد أسئلة لهذا الدرس بعد.</p>`;
-      showView("examView");
-    });
-
-    onClick("submitExamBtn", async () => {
-      if (!currentLesson || !sb) return;
-      const qs = examsCache[currentLesson.id] || [];
-      if (!qs.length) return;
-      let correct = 0;
-      qs.forEach(q => { if (Number(selectedAnswers[q.id]) === Number(q.correct_index)) correct++; });
-      const pct = Math.round((correct / qs.length) * 100);
-      const updated = Object.assign({}, activeStudent.scores || {}, { [currentLesson.id]: pct });
-      await sb.from("students").update({ scores: updated }).eq("id", activeStudent.id);
-      activeStudent.scores = updated;
-      const res = document.getElementById("examFinalResult");
-      res.className = `notice ${pct >= 50 ? "ok" : "error"}`;
-      res.textContent = `نتيجتك: ${pct}% — ${pct >= 50 ? "ناجح (اجتزت 50%)" : "تحتاج مراجعة الدرس"}`;
-      document.getElementById("submitExamBtn").disabled = true;
-    });
-
-    onClick("backToGradeBtn", () => openStudentView());
-    onClick("backToMyLessonsFromLessonBtn", () => showView("myLessonsView"));
-    onClick("backToMyLessonsFromExamBtn", () => showView("myLessonsView"));
-
-    async function doLogout() {
-      if (sb) await sb.auth.signOut();
-      activeStudent = null;
-      showView("homeView");
-    }
-    onClick("studentLogoutBtn", doLogout);
-    onClick("teacherLogoutBtn", doLogout);
-
-    // تبويبات ولوحة المعلم
-    const tTabs = [
-      { btn: "tabManageLessons", sec: "teacherContent", fn: null },
-      { btn: "tabManageBooks", sec: "teacherBooks", fn: null },
-      { btn: "tabManageExam", sec: "teacherExam", fn: fillExamSelect },
-      { btn: "tabManageStudents", sec: "teacherStudents", fn: renderStudents }
-    ];
-    tTabs.forEach(item => {
-      onClick(item.btn, () => {
-        tTabs.forEach(x => {
-          document.getElementById(x.btn).classList.remove("active");
-          document.getElementById(x.sec).classList.add("hidden");
-        });
-        document.getElementById(item.btn).classList.add("active");
-        document.getElementById(item.sec).classList.remove("hidden");
-        if (item.fn) item.fn();
-      });
-    });
-
-    function renderTeacherUI() {
-      document.getElementById("tStatStudents").textContent = studentsCache.length;
-      document.getElementById("tStatLessons").textContent = lessonsCache.length;
-      document.getElementById("tStatBooks").textContent = booksCache.length;
-
-      const q = (document.getElementById("adminLessonSearch").value || "").trim().toLowerCase();
-      const filteredLessons = lessonsCache.filter(l => !q || l.title.toLowerCase().includes(q) || (GRADE_LABELS[l.grade] || "").includes(q));
-
-      document.getElementById("adminLessonList").innerHTML = filteredLessons.length
-        ? filteredLessons.map(l => `<div class="lesson"><div><b>${l.title}</b> <span class="muted small">(${GRADE_LABELS[l.grade] || l.grade})</span></div><button type="button" class="btn red" onclick="delLesson('${l.id}')">حذف</button></div>`).join("")
-        : `<p class="muted">لا توجد دروس.</p>`;
-
-      document.getElementById("adminBookList").innerHTML = booksCache.length
-        ? booksCache.map(b => `<div class="lesson"><div><b>${b.title}</b> <span class="muted small">(${GRADE_LABELS[b.grade] || b.grade})</span></div><button type="button" class="btn red" onclick="delBook('${b.id}')">حذف</button></div>`).join("")
-        : `<p class="muted">لا توجد كتب.</p>`;
-    }
-
-    const adminSearchInp = document.getElementById("adminLessonSearch");
-    if (adminSearchInp) adminSearchInp.addEventListener("input", renderTeacherUI);
-
-    onClick("saveLessonBtn", async () => {
-      if (!sb) return;
-      const grade = document.getElementById("newGrade").value;
-      const study_type = document.getElementById("newLessonType").value;
-      const title = document.getElementById("newLessonTitle").value.trim();
-      const description = document.getElementById("newLessonDesc").value.trim();
-      const video_url = document.getElementById("newLessonVideoUrl").value.trim();
-      const msg = document.getElementById("lessonAdminMessage");
-      if (!title || !video_url) {
-        msg.innerHTML = `<div class="notice error">أدخل عنوان الدرس ورابط الفيديو.</div>`;
-        return;
-      }
-      const { error } = await sb.from("lessons").insert([{ grade, study_type, title, description, video_url }]);
-      msg.innerHTML = error ? `<div class="notice error">${error.message}</div>` : `<div class="notice ok">تم حفظ الدرس.</div>`;
-      await loadAllData();
-      renderTeacherUI();
-    });
-
-    window.delLesson = async function (id) {
-      if (!sb) return;
-      await sb.from("lessons").delete().eq("id", id);
-      await loadAllData();
-      renderTeacherUI();
-    };
-
-    onClick("saveBookBtn", async () => {
-      if (!sb) return;
-      const grade = document.getElementById("newBookGrade").value;
-      const study_type = document.getElementById("newBookType").value;
-      const title = document.getElementById("newBookTitle").value.trim();
-      const file_url = document.getElementById("newBookUrl").value.trim();
-      const msg = document.getElementById("bookAdminMessage");
-      if (!title || !file_url) {
-        msg.innerHTML = `<div class="notice error">أدخل عنوان الكتاب ورابط الملف.</div>`;
-        return;
-      }
-      const { error } = await sb.from("books").insert([{ grade, study_type, title, file_url }]);
-      msg.innerHTML = error ? `<div class="notice error">${error.message}</div>` : `<div class="notice ok">تم إضافة الكتاب.</div>`;
-      await loadAllData();
-      renderTeacherUI();
-    });
-
-    window.delBook = async function (id) {
-      if (!sb) return;
-      await sb.from("books").delete().eq("id", id);
-      await loadAllData();
-      renderTeacherUI();
-    };
-
-    function fillExamSelect() {
-      document.getElementById("examLessonSelect").innerHTML = lessonsCache
-        .map(l => `<option value="${l.id}">${l.title} (${GRADE_LABELS[l.grade] || l.grade})</option>`).join("");
-    }
-
-    onClick("saveExamBtn", async () => {
-      if (!sb) return;
-      const lesson_id = document.getElementById("examLessonSelect").value;
-      const question_text = document.getElementById("examQuestionText").value.trim();
-      const options = [0, 1, 2, 3].map(i => document.getElementById("opt" + i).value.trim()).filter(Boolean);
-      const correct_index = Number(document.getElementById("correctOptionIndex").value);
-      const msg = document.getElementById("examAdminMessage");
-      if (!lesson_id || !question_text || options.length < 2) {
-        msg.innerHTML = `<div class="notice error">أدخل السؤال وخيارين على الأقل.</div>`;
-        return;
-      }
-      const { error } = await sb.from("exams").insert([{ lesson_id, question_text, options, correct_index }]);
-      msg.innerHTML = error ? `<div class="notice error">${error.message}</div>` : `<div class="notice ok">تم حفظ السؤال.</div>`;
-      await loadAllData();
-    });
-
-    function renderStudents() {
-      document.getElementById("studentsTableBody").innerHTML = studentsCache.length
-        ? studentsCache.map(s => {
-            const vals = Object.values(s.scores || {});
-            return `<tr>
-              <td>${s.full_name || "—"}</td>
-              <td>${s.phone}</td>
-              <td>${GRADE_LABELS[s.grade] || s.grade}</td>
-              <td>${s.study_type === "language" ? "لغات" : "عربي"}</td>
-              <td>${vals.length ? vals.map(v => v + "%").join("، ") : "—"}</td>
-              <td><button type="button" class="btn red" onclick="delStudent('${s.id}')">حذف</button></td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="6" class="muted">لا يوجد طلاب.</td></tr>`;
-    }
-
-    window.delStudent = async function (id) {
-      if (!sb) return;
-      await sb.from("students").delete().eq("id", id);
-      await loadAllData();
-      renderStudents();
-    };
-  </script>
+window.delStudent = async function (id) {
+  if (!sb) return;
+  await sb.from("students").delete().eq("id", id);
+  await loadAllData();
+  renderStudents();
+};
+</script>
 </body>
 </html>
