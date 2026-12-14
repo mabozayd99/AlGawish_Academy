@@ -77,6 +77,9 @@
     .card {
       background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-bottom: 18px;
     }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .feature-card { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+    .feature-icon { font-size: 28px; }
     .role-stack { display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 16px auto 0; }
     .role-card {
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
@@ -92,7 +95,6 @@
     .role-card h3 { margin: 0 0 3px; font-size: 18px; }
     .muted { color: var(--muted); }
     .small { font-size: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
     .tab { background: #edf1f8; color: #53627d; padding: 9px 15px; border-radius: 11px; font-weight: bold; }
     body.dark-mode .tab { background: #202d47; color: #d8e1f5; }
@@ -106,6 +108,13 @@
     .notice { padding: 12px 14px; border-radius: 12px; background: #fff6df; color: #805b13; margin: 12px 0; font-weight: bold; }
     .notice.error { background: #fee2e2; color: #991b1b; }
     .notice.ok { background: #dcfce7; color: #166534; }
+    .stat-box { background: rgba(49, 91, 216, 0.07); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-box b { display: block; font-size: 22px; color: var(--blue); }
+    .lesson-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .lesson-tools input { flex: 1; min-width: 180px; border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; background: var(--white); color: var(--ink); }
+    .lesson-filter { background: #edf1f8; color: #53627d; padding: 8px 13px; border-radius: 10px; font-weight: bold; }
+    body.dark-mode .lesson-filter { background: #202d47; color: #d8e1f5; }
+    .lesson-filter.active { background: var(--navy); color: #fff; }
     .lesson { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 14px 8px; flex-wrap: wrap; }
     .lesson:last-child { border: 0; }
     .video { width: 100%; max-height: 460px; background: #000; border-radius: 14px; margin: 12px 0; }
@@ -172,6 +181,24 @@
             </div>
             <span class="btn dark">دخول ←</span>
           </button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎧</div>
+          <h3 style="margin:8px 0 4px">استمع وافهم</h3>
+          <p class="muted small" style="margin:0">فيديوهات شرح تساعدك تتعلم خطوة بخطوة.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3 style="margin:8px 0 4px">اختبر معلوماتك</h3>
+          <p class="muted small" style="margin:0">امتحانات تفاعلية تثبّت فهمك وتتابع تقدمك.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏅</div>
+          <h3 style="margin:8px 0 4px">تابع إنجازك</h3>
+          <p class="muted small" style="margin:0">شاهد تقدمك واحتفل بكل خطوة ناجحة.</p>
         </div>
       </div>
     </section>
@@ -269,10 +296,21 @@
       <div class="card">
         <h2 id="dashboardGreeting" style="margin:0 0 6px">أهلاً بك!</h2>
         <p class="muted" style="margin:0 0 12px">الصف الدراسي: <strong id="gradeTitle"></strong></p>
+        <div class="grid" style="margin-bottom:14px">
+          <div class="stat-box"><b id="dashLessons">0</b><span class="muted small">إجمالي الدروس</span></div>
+          <div class="stat-box"><b id="dashPassed">0</b><span class="muted small">دروس ناجحة (50%+)</span></div>
+          <div class="stat-box"><b id="dashAverage">—</b><span class="muted small">متوسط الدرجات</span></div>
+        </div>
         <div class="row">
           <button type="button" class="btn" id="openMyLessonsBtn">📚 دروسي</button>
           <a id="platformInquiryLink" class="btn alt" href="https://wa.me/201229638516" target="_blank" rel="noopener">💬 استفسار عبر واتساب</a>
         </div>
+      </div>
+
+      <div class="card">
+        <span class="badge">معلمة اللغة الإنجليزية</span>
+        <h3 style="margin:6px 0 4px">مرفت الجاويش | Mervat AlGawish</h3>
+        <p class="muted small" style="margin:0">شرح مبسّط ومنظّم، ومتابعة مستمرة لمستوى الطلاب في اللغة الإنجليزية.</p>
       </div>
 
       <div class="card">
@@ -289,6 +327,12 @@
       </div>
       <div class="card">
         <h2 id="myLessonsTitle" style="margin:0 0 12px">دروسي</h2>
+        <div class="lesson-tools">
+          <input id="lessonSearch" type="search" placeholder="🔎 ابحث عن درس..." />
+          <button type="button" class="lesson-filter active" data-filter="all">الكل</button>
+          <button type="button" class="lesson-filter" data-filter="open">غير مكتمل</button>
+          <button type="button" class="lesson-filter" data-filter="done">ناجح</button>
+        </div>
         <div id="lessonList"></div>
       </div>
     </section>
@@ -320,6 +364,13 @@
       <div class="row between" style="margin-bottom:14px">
         <h2 style="margin:0">لوحة تحكم المعلم</h2>
         <button type="button" class="btn red" id="teacherLogoutBtn">تسجيل الخروج</button>
+      </div>
+
+      <div class="grid" style="margin-bottom:16px">
+        <div class="stat-box"><b id="tStatStudents">0</b><span class="muted small">الطلاب</span></div>
+        <div class="stat-box"><b id="tStatLessons">0</b><span class="muted small">الدروس</span></div>
+        <div class="stat-box"><b id="tStatBooks">0</b><span class="muted small">الكتب</span></div>
+        <div class="stat-box"><b>50%</b><span class="muted small">نسبة الاجتياز</span></div>
       </div>
 
       <div class="tabs">
@@ -368,6 +419,7 @@
         <div id="lessonAdminMessage"></div>
         <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)" />
         <h3 style="margin:0 0 10px">الدروس المضافة</h3>
+        <input id="adminLessonSearch" type="search" placeholder="🔎 ابحث في الدروس..." style="width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:10px;background:var(--white);color:var(--ink)" />
         <div id="adminLessonList"></div>
       </div>
 
@@ -473,7 +525,7 @@
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
     } catch (e) {
-      console.warn("Supabase init skipped:", e);
+      console.warn("Supabase init error:", e);
     }
 
     const GRADE_LABELS = {
@@ -487,6 +539,7 @@
 
     let activeStudent = null;
     let currentLesson = null;
+    let activeFilter = "all";
     let selectedAnswers = {};
     let lessonsCache = [];
     let booksCache = [];
@@ -717,6 +770,17 @@
       document.getElementById("dashboardGreeting").textContent = `أهلاً بك يا ${activeStudent.full_name}!`;
       document.getElementById("gradeTitle").textContent = `${gradeLabel} (${typeLabel})`;
 
+      const myLessons = lessonsCache.filter(l => l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all"));
+      const scores = activeStudent.scores || {};
+      const passedCount = myLessons.filter(l => Number(scores[l.id] || 0) >= 50).length;
+      const vals = Object.values(scores).map(Number).filter(n => !isNaN(n));
+      document.getElementById("dashLessons").textContent = myLessons.length;
+      document.getElementById("dashPassed").textContent = passedCount;
+      document.getElementById("dashAverage").textContent = vals.length ? `${Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)}%` : "—";
+
+      const msg = encodeURIComponent(`مرحباً، أنا الطالب ${activeStudent.full_name} (${gradeLabel} - ${typeLabel})، هاتف: ${activeStudent.phone}`);
+      document.getElementById("platformInquiryLink").href = `https://wa.me/201229638516?text=${msg}`;
+
       const myBooks = booksCache.filter(b => b.grade === activeStudent.grade && (b.study_type === activeStudent.study_type || b.study_type === "all"));
       document.getElementById("studentBookList").innerHTML = myBooks.length
         ? myBooks.map(b => `<div class="lesson"><div><b>${b.title}</b></div><a class="btn alt" href="${b.file_url}" target="_blank" rel="noopener">فتح الكتاب</a></div>`).join("")
@@ -725,20 +789,45 @@
       showView("gradeView");
     }
 
-    onClick("openMyLessonsBtn", () => {
-      const myLessons = lessonsCache.filter(l => l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all"));
-      document.getElementById("myLessonsTitle").textContent = `دروس ${GRADE_LABELS[activeStudent.grade] || activeStudent.grade}`;
-      document.getElementById("myLessonsCount").textContent = `${myLessons.length} درس`;
-      document.getElementById("lessonList").innerHTML = myLessons.length
-        ? myLessons.map(l => {
-            const sc = (activeStudent.scores || {})[l.id];
+    function renderStudentLessonsList() {
+      const q = (document.getElementById("lessonSearch").value || "").trim().toLowerCase();
+      const scores = activeStudent.scores || {};
+      const list = lessonsCache.filter(l => {
+        const matchGrade = l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all");
+        const matchSearch = !q || l.title.toLowerCase().includes(q);
+        const passed = Number(scores[l.id] || 0) >= 50;
+        const matchFilter = activeFilter === "all" || (activeFilter === "done" && passed) || (activeFilter === "open" && !passed);
+        return matchGrade && matchSearch && matchFilter;
+      });
+
+      document.getElementById("myLessonsCount").textContent = `${list.length} درس`;
+      document.getElementById("lessonList").innerHTML = list.length
+        ? list.map(l => {
+            const sc = scores[l.id];
             return `<div class="lesson">
               <div><b>${l.title}</b><div class="muted small">${l.description || ""}</div>${sc !== undefined ? `<span class="badge">الدرجة: ${sc}%</span>` : ""}</div>
               <button type="button" class="btn" onclick="startLesson('${l.id}')">مشاهدة</button>
             </div>`;
           }).join("")
         : `<p class="muted">لا توجد دروس متاحة حالياً.</p>`;
+    }
+
+    onClick("openMyLessonsBtn", () => {
+      document.getElementById("myLessonsTitle").textContent = `دروس ${GRADE_LABELS[activeStudent.grade] || activeStudent.grade}`;
+      renderStudentLessonsList();
       showView("myLessonsView");
+    });
+
+    const searchInp = document.getElementById("lessonSearch");
+    if (searchInp) searchInp.addEventListener("input", renderStudentLessonsList);
+
+    document.querySelectorAll(".lesson-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lesson-filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderStudentLessonsList();
+      });
     });
 
     window.startLesson = function (id) {
@@ -786,7 +875,7 @@
       document.getElementById("submitExamBtn").disabled = true;
     });
 
-    onClick("backToGradeBtn", () => showView("gradeView"));
+    onClick("backToGradeBtn", () => openStudentView());
     onClick("backToMyLessonsFromLessonBtn", () => showView("myLessonsView"));
     onClick("backToMyLessonsFromExamBtn", () => showView("myLessonsView"));
 
@@ -818,14 +907,24 @@
     });
 
     function renderTeacherUI() {
-      document.getElementById("adminLessonList").innerHTML = lessonsCache.length
-        ? lessonsCache.map(l => `<div class="lesson"><div><b>${l.title}</b> <span class="muted small">(${GRADE_LABELS[l.grade] || l.grade})</span></div><button type="button" class="btn red" onclick="delLesson('${l.id}')">حذف</button></div>`).join("")
+      document.getElementById("tStatStudents").textContent = studentsCache.length;
+      document.getElementById("tStatLessons").textContent = lessonsCache.length;
+      document.getElementById("tStatBooks").textContent = booksCache.length;
+
+      const q = (document.getElementById("adminLessonSearch").value || "").trim().toLowerCase();
+      const filteredLessons = lessonsCache.filter(l => !q || l.title.toLowerCase().includes(q) || (GRADE_LABELS[l.grade] || "").includes(q));
+
+      document.getElementById("adminLessonList").innerHTML = filteredLessons.length
+        ? filteredLessons.map(l => `<div class="lesson"><div><b>${l.title}</b> <span class="muted small">(${GRADE_LABELS[l.grade] || l.grade})</span></div><button type="button" class="btn red" onclick="delLesson('${l.id}')">حذف</button></div>`).join("")
         : `<p class="muted">لا توجد دروس.</p>`;
 
       document.getElementById("adminBookList").innerHTML = booksCache.length
         ? booksCache.map(b => `<div class="lesson"><div><b>${b.title}</b> <span class="muted small">(${GRADE_LABELS[b.grade] || b.grade})</span></div><button type="button" class="btn red" onclick="delBook('${b.id}')">حذف</button></div>`).join("")
         : `<p class="muted">لا توجد كتب.</p>`;
     }
+
+    const adminSearchInp = document.getElementById("adminLessonSearch");
+    if (adminSearchInp) adminSearchInp.addEventListener("input", renderTeacherUI);
 
     onClick("saveLessonBtn", async () => {
       if (!sb) return;
