@@ -129,6 +129,7 @@
         </div>
       </div>
       <div class="row">
+        <button type="button" class="btn goldbtn hidden" id="installAppBtn">📲 تثبيت التطبيق</button>
         <button type="button" class="btn alt" id="themeBtn">🌙 الوضع الليلي</button>
         <button type="button" class="btn alt" id="langBtn">English</button>
         <button type="button" class="btn alt" id="homeBtn">الرئيسية</button>
@@ -463,10 +464,17 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ضع بيانات مشروعك من Supabase > Project Settings > API
     const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL && !SUPABASE_URL.startsWith("YOUR_")) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.warn("Supabase init skipped:", e);
+    }
 
     const GRADE_LABELS = {
       prep1: "أولى إعدادي",
@@ -484,6 +492,12 @@
     let booksCache = [];
     let examsCache = {};
     let studentsCache = [];
+    let deferredPrompt = null;
+
+    function onClick(id, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", handler);
+    }
 
     const views = ["homeView", "authView", "gradeView", "myLessonsView", "lessonView", "examView", "teacherView"];
     function showView(viewId) {
@@ -496,19 +510,44 @@
 
     function setAuthMsg(type, text) {
       const box = document.getElementById("authMessage");
-      box.innerHTML = text ? `<div class="notice ${type}">${text}</div>` : "";
+      if (box) box.innerHTML = text ? `<div class="notice ${type}">${text}</div>` : "";
     }
 
-    // أزرار التنقل الرئيسية والوضع الليلي واللغة
-    document.getElementById("homeBtn").addEventListener("click", () => showView("homeView"));
-    document.getElementById("backFromAuthBtn").addEventListener("click", () => showView("homeView"));
+    function ensureSupabase() {
+      if (!sb) {
+        setAuthMsg("error", "ضع SUPABASE_URL و SUPABASE_ANON_KEY الحقيقيين في الكود أولاً.");
+        return false;
+      }
+      return true;
+    }
 
-    document.getElementById("themeBtn").addEventListener("click", function () {
+    // زر تثبيت التطبيق PWA
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    onClick("installAppBtn", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) btn.classList.add("hidden");
+    });
+
+    // أزرار التنقل الرئيسية والوضع الليلي واللغة
+    onClick("homeBtn", () => showView("homeView"));
+    onClick("backFromAuthBtn", () => showView("homeView"));
+
+    onClick("themeBtn", function () {
       document.body.classList.toggle("dark-mode");
       this.textContent = document.body.classList.contains("dark-mode") ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
     });
 
-    document.getElementById("langBtn").addEventListener("click", function () {
+    onClick("langBtn", function () {
       const toEn = document.documentElement.lang === "ar";
       document.documentElement.lang = toEn ? "en" : "ar";
       document.documentElement.dir = toEn ? "ltr" : "rtl";
@@ -522,7 +561,7 @@
     });
 
     // اختيار طالب أو معلم
-    document.getElementById("openStudentRoleBtn").addEventListener("click", () => {
+    onClick("openStudentRoleBtn", () => {
       setAuthMsg("", "");
       document.getElementById("authMainTitle").textContent = "بوابة الطالب";
       document.getElementById("studentAuth").classList.remove("hidden");
@@ -530,7 +569,7 @@
       showView("authView");
     });
 
-    document.getElementById("openTeacherRoleBtn").addEventListener("click", () => {
+    onClick("openTeacherRoleBtn", () => {
       setAuthMsg("", "");
       document.getElementById("authMainTitle").textContent = "بوابة المعلم";
       document.getElementById("studentAuth").classList.add("hidden");
@@ -539,7 +578,7 @@
     });
 
     // تبويبات تسجيل الدخول وإنشاء الحساب للطالب
-    document.getElementById("studentLoginTab").addEventListener("click", () => {
+    onClick("studentLoginTab", () => {
       setAuthMsg("", "");
       document.getElementById("studentLoginTab").classList.add("active");
       document.getElementById("studentRegisterTab").classList.remove("active");
@@ -547,7 +586,7 @@
       document.getElementById("studentRegisterForm").classList.add("hidden");
     });
 
-    document.getElementById("studentRegisterTab").addEventListener("click", () => {
+    onClick("studentRegisterTab", () => {
       setAuthMsg("", "");
       document.getElementById("studentRegisterTab").classList.add("active");
       document.getElementById("studentLoginTab").classList.remove("active");
@@ -556,7 +595,8 @@
     });
 
     // إنشاء حساب طالب جديد
-    document.getElementById("studentRegisterBtn").addEventListener("click", async () => {
+    onClick("studentRegisterBtn", async () => {
+      if (!ensureSupabase()) return;
       setAuthMsg("", "");
       const full_name = document.getElementById("studentName").value.trim();
       const phone = document.getElementById("studentPhone").value.replace(/\D/g, "").slice(0, 11);
@@ -603,7 +643,8 @@
     });
 
     // تسجيل دخول الطالب
-    document.getElementById("studentLoginBtn").addEventListener("click", async () => {
+    onClick("studentLoginBtn", async () => {
+      if (!ensureSupabase()) return;
       setAuthMsg("", "");
       const phone = document.getElementById("loginPhone").value.replace(/\D/g, "").slice(0, 11);
       const password = document.getElementById("loginPassword").value;
@@ -631,7 +672,8 @@
     });
 
     // تسجيل دخول المعلم
-    document.getElementById("teacherLoginBtn").addEventListener("click", async () => {
+    onClick("teacherLoginBtn", async () => {
+      if (!ensureSupabase()) return;
       setAuthMsg("", "");
       const email = document.getElementById("teacherEmail").value.trim();
       const password = document.getElementById("teacherPassword").value;
@@ -650,6 +692,7 @@
     });
 
     async function loadAllData() {
+      if (!sb) return;
       const [{ data: l }, { data: b }, { data: e }, { data: s }] = await Promise.all([
         sb.from("lessons").select("*").order("created_at", { ascending: false }),
         sb.from("books").select("*").order("created_at", { ascending: false }),
@@ -682,7 +725,7 @@
       showView("gradeView");
     }
 
-    document.getElementById("openMyLessonsBtn").addEventListener("click", () => {
+    onClick("openMyLessonsBtn", () => {
       const myLessons = lessonsCache.filter(l => l.grade === activeStudent.grade && (l.study_type === activeStudent.study_type || l.study_type === "all"));
       document.getElementById("myLessonsTitle").textContent = `دروس ${GRADE_LABELS[activeStudent.grade] || activeStudent.grade}`;
       document.getElementById("myLessonsCount").textContent = `${myLessons.length} درس`;
@@ -707,7 +750,7 @@
       showView("lessonView");
     };
 
-    document.getElementById("startExamBtn").addEventListener("click", () => {
+    onClick("startExamBtn", () => {
       if (!currentLesson) return;
       const qs = examsCache[currentLesson.id] || [];
       selectedAnswers = {};
@@ -727,8 +770,8 @@
       showView("examView");
     });
 
-    document.getElementById("submitExamBtn").addEventListener("click", async () => {
-      if (!currentLesson) return;
+    onClick("submitExamBtn", async () => {
+      if (!currentLesson || !sb) return;
       const qs = examsCache[currentLesson.id] || [];
       if (!qs.length) return;
       let correct = 0;
@@ -743,17 +786,17 @@
       document.getElementById("submitExamBtn").disabled = true;
     });
 
-    document.getElementById("backToGradeBtn").addEventListener("click", () => showView("gradeView"));
-    document.getElementById("backToMyLessonsFromLessonBtn").addEventListener("click", () => showView("myLessonsView"));
-    document.getElementById("backToMyLessonsFromExamBtn").addEventListener("click", () => showView("myLessonsView"));
+    onClick("backToGradeBtn", () => showView("gradeView"));
+    onClick("backToMyLessonsFromLessonBtn", () => showView("myLessonsView"));
+    onClick("backToMyLessonsFromExamBtn", () => showView("myLessonsView"));
 
     async function doLogout() {
-      await sb.auth.signOut();
+      if (sb) await sb.auth.signOut();
       activeStudent = null;
       showView("homeView");
     }
-    document.getElementById("studentLogoutBtn").addEventListener("click", doLogout);
-    document.getElementById("teacherLogoutBtn").addEventListener("click", doLogout);
+    onClick("studentLogoutBtn", doLogout);
+    onClick("teacherLogoutBtn", doLogout);
 
     // تبويبات ولوحة المعلم
     const tTabs = [
@@ -763,7 +806,7 @@
       { btn: "tabManageStudents", sec: "teacherStudents", fn: renderStudents }
     ];
     tTabs.forEach(item => {
-      document.getElementById(item.btn).addEventListener("click", () => {
+      onClick(item.btn, () => {
         tTabs.forEach(x => {
           document.getElementById(x.btn).classList.remove("active");
           document.getElementById(x.sec).classList.add("hidden");
@@ -784,7 +827,8 @@
         : `<p class="muted">لا توجد كتب.</p>`;
     }
 
-    document.getElementById("saveLessonBtn").addEventListener("click", async () => {
+    onClick("saveLessonBtn", async () => {
+      if (!sb) return;
       const grade = document.getElementById("newGrade").value;
       const study_type = document.getElementById("newLessonType").value;
       const title = document.getElementById("newLessonTitle").value.trim();
@@ -802,12 +846,14 @@
     });
 
     window.delLesson = async function (id) {
+      if (!sb) return;
       await sb.from("lessons").delete().eq("id", id);
       await loadAllData();
       renderTeacherUI();
     };
 
-    document.getElementById("saveBookBtn").addEventListener("click", async () => {
+    onClick("saveBookBtn", async () => {
+      if (!sb) return;
       const grade = document.getElementById("newBookGrade").value;
       const study_type = document.getElementById("newBookType").value;
       const title = document.getElementById("newBookTitle").value.trim();
@@ -824,6 +870,7 @@
     });
 
     window.delBook = async function (id) {
+      if (!sb) return;
       await sb.from("books").delete().eq("id", id);
       await loadAllData();
       renderTeacherUI();
@@ -834,7 +881,8 @@
         .map(l => `<option value="${l.id}">${l.title} (${GRADE_LABELS[l.grade] || l.grade})</option>`).join("");
     }
 
-    document.getElementById("saveExamBtn").addEventListener("click", async () => {
+    onClick("saveExamBtn", async () => {
+      if (!sb) return;
       const lesson_id = document.getElementById("examLessonSelect").value;
       const question_text = document.getElementById("examQuestionText").value.trim();
       const options = [0, 1, 2, 3].map(i => document.getElementById("opt" + i).value.trim()).filter(Boolean);
@@ -866,6 +914,7 @@
     }
 
     window.delStudent = async function (id) {
+      if (!sb) return;
       await sb.from("students").delete().eq("id", id);
       await loadAllData();
       renderStudents();
