@@ -3,24 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إنشاء حساب جديد | AlGawish Academy</title>
+  <title>AlGawish Academy | English Learning Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-main: #0b1320;
-      --card-bg: #132033;
-      --input-bg: #0e1827;
-      --border-color: rgba(255, 255, 255, 0.14);
+      --bg-body: #09111e;
+      --bg-card: #111c2e;
+      --bg-card-alt: #16243b;
+      --bg-input: #0c1626;
+      --border-color: rgba(255, 255, 255, 0.12);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-green: #16a34a;
       --accent-green-hover: #15803d;
+      --accent-blue: #2563eb;
+      --accent-sky: #38bdf8;
+      --accent-gold: #facc15;
+      --accent-red: #dc2626;
       --error-bg: #fde8e8;
       --error-text: #9b1c1c;
       --success-bg: #dcfce7;
       --success-text: #166534;
+    }
+
+    body.light-mode {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f8fafc;
+      --bg-input: #f8fafc;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
     }
 
     * {
@@ -31,305 +46,1210 @@
     }
 
     body {
-      background-color: var(--bg-main);
+      background-color: var(--bg-body);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* شريط التنقل العلوي */
+    .navbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.45rem;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     }
 
-    .auth-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 28px 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    .brand-info h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
     }
 
-    .auth-header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .auth-header h1 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .auth-header p {
+    .brand-info span {
+      font-size: 0.8rem;
       color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-btn {
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.primary {
+      background: #f8fafc;
+      color: #0f172a;
+      border: none;
+    }
+
+    .nav-btn.gold {
+      background: var(--accent-gold);
+      color: #0f172a;
+      border: none;
+    }
+
+    .nav-btn.danger {
+      background: rgba(220, 38, 38, 0.15);
+      color: #f87171;
+      border-color: rgba(220, 38, 38, 0.4);
+    }
+
+    /* الحاوية الرئيسية */
+    .main-wrapper {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    /* ================= قسم تسجيل الدخول وإنشاء الحساب ================= */
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 72vh;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .auth-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-title h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .auth-title p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .role-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .role-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .role-btn.active {
+      border-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text-main);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-tab {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
       font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-blue);
+      color: #fff;
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     label {
       display: block;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid var(--border-color);
-      background-color: var(--input-bg);
+      background: var(--bg-input);
       color: var(--text-main);
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s ease;
     }
 
-    input:focus, select:focus {
-      border-color: #38bdf8;
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-sky);
     }
 
     .helper-text {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       margin-top: 6px;
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    .btn-submit {
+    .submit-btn {
       width: 100%;
-      padding: 12px 18px;
+      padding: 13px;
       border: none;
-      border-radius: 10px;
-      background-color: var(--accent-green);
+      border-radius: 12px;
+      background: var(--accent-green);
       color: #fff;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: background-color 0.2s ease, opacity 0.2s ease;
-      margin-top: 6px;
+      margin-top: 8px;
+      transition: background 0.2s ease;
     }
 
-    .btn-submit:hover:not(:disabled) {
-      background-color: var(--accent-green-hover);
+    .submit-btn:hover:not(:disabled) {
+      background: var(--accent-green-hover);
     }
 
-    .btn-submit:disabled {
+    .submit-btn:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
 
     .alert-box {
       display: none;
-      margin-top: 18px;
-      padding: 14px 16px;
+      margin-top: 16px;
+      padding: 13px 15px;
       border-radius: 12px;
-      font-size: 0.92rem;
-      line-height: 1.65;
-      white-space: pre-line;
+      font-size: 0.9rem;
+      line-height: 1.6;
       text-align: center;
+      white-space: pre-line;
     }
 
     .alert-box.error {
       display: block;
-      background-color: var(--error-bg);
+      background: var(--error-bg);
       color: var(--error-text);
     }
 
     .alert-box.success {
       display: block;
-      background-color: var(--success-bg);
+      background: var(--success-bg);
       color: var(--success-text);
+    }
+
+    /* ================= لوحة الطالب ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .welcome-banner h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .student-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-sky);
+    }
+
+    /* مشغل الفيديو */
+    .video-player-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .video-frame-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .video-frame-wrapper iframe,
+    .video-frame-wrapper video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* شبكة الدروس */
+    .section-heading {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .lesson-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-sky);
+    }
+
+    .lesson-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .lesson-tag {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-sky);
+      font-weight: 700;
+    }
+
+    .lesson-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .lesson-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .watch-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent-blue);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .watch-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* ================= لوحة المعلم ================= */
+    .teacher-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .t-tab-btn {
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .t-tab-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--bg-input);
+      font-weight: 800;
+    }
+
+    .btn-sm-del {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* الفوتر */
+    footer {
+      text-align: center;
+      padding: 22px 16px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.85;
+      background: var(--bg-card);
     }
   </style>
 </head>
 <body>
-  <div class="auth-card">
-    <div class="auth-header">
-      <h1>إنشاء حساب جديد</h1>
-      <p>أكاديمية الجاويش التعليمية — AlGawish Academy</p>
+
+  <!-- ================= الشريط العلوي ================= -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">A</div>
+      <div class="brand-info">
+        <h1>AlGawish Academy</h1>
+        <span id="brand-subtitle">English Learning Platform</span>
+      </div>
     </div>
 
-    <form id="register-form">
-      <div class="form-group">
-        <label for="phone">رقم الهاتف</label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          placeholder="مثال: 01012345678"
-          required
-        />
+    <div class="nav-actions">
+      <button type="button" class="nav-btn primary" id="home-btn">الرئيسية</button>
+      <button type="button" class="nav-btn" id="lang-toggle">English</button>
+      <button type="button" class="nav-btn" id="theme-toggle">☀️ الوضع النهاري</button>
+      <button type="button" class="nav-btn gold hidden" id="install-btn">📲 تثبيت التطبيق</button>
+      <button type="button" class="nav-btn danger hidden" id="logout-btn">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+
+    <!-- ================= 1. شاشة تسجيل الدخول / إنشاء حساب ================= -->
+    <section id="auth-view" class="auth-container">
+      <div class="auth-box">
+        <div class="auth-title">
+          <h2 id="auth-heading">بوابة الدخول إلى المنصة</h2>
+          <p id="auth-subheading">اختر صفة الدخول للمتابعة إلى الدروس والشروحات</p>
+        </div>
+
+        <!-- اختيار الدور -->
+        <div class="role-selector">
+          <button type="button" class="role-btn active" data-role="student" id="role-student-btn">🎓 طالب</button>
+          <button type="button" class="role-btn" data-role="teacher" id="role-teacher-btn">👨‍🏫 معلم</button>
+        </div>
+
+        <!-- التبويبات -->
+        <div class="mode-tabs" id="mode-tabs">
+          <button type="button" class="mode-tab active" data-mode="login" id="tab-login-btn">تسجيل الدخول</button>
+          <button type="button" class="mode-tab" data-mode="register" id="tab-register-btn">إنشاء حساب جديد</button>
+        </div>
+
+        <form id="auth-form">
+          <div class="form-group hidden" id="name-group">
+            <label for="full-name" id="label-fullname">الاسم ثلاثي</label>
+            <input type="text" id="full-name" placeholder="مثال: أحمد محمد علي" />
+          </div>
+
+          <div class="form-group">
+            <label for="identifier" id="identifier-label">رقم الهاتف</label>
+            <input type="text" id="identifier" placeholder="مثال: 01012345678" required />
+          </div>
+
+          <div class="form-group">
+            <label for="password" id="label-password">كلمة المرور</label>
+            <input type="password" id="password" placeholder="أدخل كلمة المرور (6 أحرف على الأقل)" minlength="6" required />
+          </div>
+
+          <!-- حقول الطالب عند إنشاء الحساب -->
+          <div id="student-register-fields" class="hidden">
+            <div class="form-group">
+              <label for="stage" id="label-stage">المرحلة الدراسية</label>
+              <select id="stage">
+                <option value="إعدادي">إعدادي</option>
+                <option value="ثانوي" selected>ثانوي</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="grade" id="label-grade">الصف الدراسي</label>
+              <select id="grade">
+                <option value="أولى إعدادي">أولى إعدادي</option>
+                <option value="تانية إعدادي">تانية إعدادي</option>
+                <option value="تالتة إعدادي">تالتة إعدادي</option>
+                <option value="أولى ثانوي" selected>أولى ثانوي</option>
+                <option value="تانية ثانوي">تانية ثانوي</option>
+                <option value="تالتة ثانوي">تالتة ثانوي</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="study-type" id="label-study">نوع الدراسة</label>
+              <select id="study-type">
+                <option value="عربي" selected>عربي</option>
+                <option value="لغات">لغات</option>
+              </select>
+              <div class="helper-text" id="study-helper">
+                اختيار لغات متاح للصفوف من أولى إعدادي إلى تالتة إعدادي، وللصف الأول الثانوي فقط.
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="submit-btn">تسجيل الدخول</button>
+        </form>
+
+        <div id="status-box" class="alert-box" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- ================= 2. لوحة الطالب ================= -->
+    <section id="student-view" class="hidden">
+      <div class="welcome-banner">
+        <div>
+          <h2 id="student-welcome-name">أهلاً بك يا بطل 👋</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">اختر الدرس لبدء المشاهدة فوراً</p>
+        </div>
+        <div class="student-badges" id="student-badges"></div>
       </div>
 
-      <div class="form-group">
-        <label for="password">كلمة المرور</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          placeholder="أدخل كلمة مرور (6 أحرف أو أكثر)"
-          minlength="6"
-          required
-        />
+      <!-- مشغل الفيديو -->
+      <div id="video-player-section" class="video-player-card hidden">
+        <div class="video-frame-wrapper" id="video-container"></div>
+        <h3 id="playing-lesson-title" style="font-size: 1.2rem; margin-bottom: 6px;"></h3>
+        <p id="playing-lesson-desc" style="color: var(--text-muted); font-size: 0.92rem;"></p>
       </div>
 
-      <div class="form-group">
-        <label for="stage">المرحلة الدراسية</label>
-        <select id="stage" name="stage" required>
-          <option value="إعدادي">إعدادي</option>
-          <option value="ثانوي" selected>ثانوي</option>
-        </select>
-      </div>
+      <h3 class="section-heading">📚 الدروس المتاحة لصفك الدراسي</h3>
+      <div id="student-lessons-grid" class="lessons-grid"></div>
+    </section>
 
-      <div class="form-group">
-        <label for="grade">الصف الدراسي</label>
-        <select id="grade" name="grade" required>
-          <option value="أولى إعدادي">أولى إعدادي</option>
-          <option value="تانية إعدادي">تانية إعدادي</option>
-          <option value="تالتة إعدادي">تالتة إعدادي</option>
-          <option value="أولى ثانوي" selected>أولى ثانوي</option>
-          <option value="تانية ثانوي">تانية ثانوي</option>
-          <option value="تالتة ثانوي">تالتة ثانوي</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="study-type">نوع الدراسة</label>
-        <select id="study-type" name="studyType" required>
-          <option value="عربي" selected>عربي</option>
-          <option value="لغات">لغات</option>
-        </select>
-        <div class="helper-text">
-          اختيار لغات متاح للصفوف من أولى إعدادي إلى تالتة إعدادي، وللصف الأول الثانوي فقط.
+    <!-- ================= 3. لوحة تحكم المعلم ================= -->
+    <section id="teacher-view" class="hidden">
+      <div class="welcome-banner">
+        <div>
+          <h2>لوحة تحكم المعلم — أ. مرفت الجاويش 👩‍🏫</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">إدارة الدروس والفيديوهات ومتابعة الطلاب المسجلين</p>
         </div>
       </div>
 
-      <button type="submit" id="submit-btn" class="btn-submit">إنشاء حساب جديد</button>
-    </form>
+      <div class="teacher-tabs">
+        <button type="button" class="t-tab-btn active" data-ttab="lessons-tab">🎬 إدارة الدروس والفيديوهات</button>
+        <button type="button" class="t-tab-btn" data-ttab="students-tab">👥 قائمة الطلاب المسجلين</button>
+      </div>
 
-    <div id="status-message" class="alert-box" role="alert"></div>
-  </div>
+      <!-- تبويب الدروس -->
+      <div id="lessons-tab">
+        <div class="panel-card">
+          <h3 class="section-heading">➕ إضافة درس أو فيديو جديد</h3>
+          <form id="add-lesson-form">
+            <div class="form-group">
+              <label for="lesson-title">عنوان الدرس</label>
+              <input type="text" id="lesson-title" placeholder="مثال: Unit 1 - Present Simple & Continuous" required />
+            </div>
 
-  <!-- مكتبة Supabase الرسمية -->
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="lesson-stage">المرحلة الدراسية</label>
+                <select id="lesson-stage">
+                  <option value="إعدادي">إعدادي</option>
+                  <option value="ثانوي" selected>ثانوي</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="lesson-grade">الصف الدراسي</label>
+                <select id="lesson-grade">
+                  <option value="أولى إعدادي">أولى إعدادي</option>
+                  <option value="تانية إعدادي">تانية إعدادي</option>
+                  <option value="تالتة إعدادي">تالتة إعدادي</option>
+                  <option value="أولى ثانوي" selected>أولى ثانوي</option>
+                  <option value="تانية ثانوي">تانية ثانوي</option>
+                  <option value="تالتة ثانوي">تالتة ثانوي</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="lesson-study">نوع الدراسة</label>
+                <select id="lesson-study">
+                  <option value="الكل" selected>الكل (عربي ولغات)</option>
+                  <option value="عربي">عربي فقط</option>
+                  <option value="لغات">لغات فقط</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="lesson-video">رابط الفيديو (YouTube أو رابط مباشر mp4)</label>
+              <input type="url" id="lesson-video" placeholder="https://www.youtube.com/watch?v=..." required />
+            </div>
+
+            <div class="form-group">
+              <label for="lesson-desc">وصف الدرس وملاحظات الشرح</label>
+              <textarea id="lesson-desc" rows="3" placeholder="اكتب ملخصاً قصيراً لمحتوى الحصة..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="save-lesson-btn">نشر الدرس للطلاب</button>
+          </form>
+          <div id="lesson-status" class="alert-box"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="section-heading">📂 الدروس المنشورة حالياً</h3>
+          <div id="teacher-lessons-list" class="lessons-grid"></div>
+        </div>
+      </div>
+
+      <!-- تبويب الطلاب -->
+      <div id="students-tab" class="hidden">
+        <div class="panel-card">
+          <h3 class="section-heading">📋 بيانات الطلاب المسجلين بالمنصة</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>رقم الهاتف</th>
+                  <th>المرحلة</th>
+                  <th>الصف</th>
+                  <th>نوع الدراسة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= الفوتر ================= -->
+  <footer>
+    <p>معلمة المادة: <strong>مرفت الجاويش | Mervat AlGawish</strong></p>
+    <p>للتواصل مع صاحب المنصة: <strong>01515272692</strong></p>
+    <p>إعداد وتصميم <strong>محمود أبوزايد</strong> — جميع الحقوق محفوظة © 2026</p>
+  </footer>
+
+  <!-- مكتبة Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // استبدل القيم التالية ببيانات مشروعك الحقيقية من Supabase > Project Settings > API
+    // =========================================================================
+    // ضع بيانات مشروعك من Supabase > Project Settings > API هنا:
+    // =========================================================================
     const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
+    // بريد المعلم المعتمد للدخول للوحة التحكم (أنشئه من Supabase > Authentication > Users)
+    const TEACHER_EMAIL = "teacher@algawish.com";
+
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const form = document.getElementById("register-form");
+    // حالة التطبيق
+    let currentRole = "student";
+    let currentMode = "login";
+    let currentLang = "ar";
+    let deferredPrompt = null;
+
+    // عناصر الواجهة
+    const authView = document.getElementById("auth-view");
+    const studentView = document.getElementById("student-view");
+    const teacherView = document.getElementById("teacher-view");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const roleBtns = document.querySelectorAll(".role-btn");
+    const modeTabs = document.querySelectorAll(".mode-tab");
+    const modeTabsContainer = document.getElementById("mode-tabs");
+    const nameGroup = document.getElementById("name-group");
+    const studentFields = document.getElementById("student-register-fields");
+    const identifierLabel = document.getElementById("identifier-label");
+    const identifierInput = document.getElementById("identifier");
     const submitBtn = document.getElementById("submit-btn");
-    const statusMessage = document.getElementById("status-message");
+    const statusBox = document.getElementById("status-box");
+    const authForm = document.getElementById("auth-form");
 
-    function showStatus(type, text) {
-      statusMessage.className = `alert-box ${type}`;
-      statusMessage.textContent = text;
+    // دوال مساعدة
+    function showAlert(box, type, text) {
+      box.className = `alert-box ${type}`;
+      box.textContent = text;
     }
 
-    function normalizePhone(rawPhone) {
-      return (rawPhone || "").replace(/\s+/g, "").trim();
+    function hideAlert(box) {
+      box.className = "alert-box";
+      box.textContent = "";
     }
 
-    form.addEventListener("submit", async (e) => {
+    // فلترة خيارات "نوع الدراسة" حسب الصف الدراسي
+    const stageSelect = document.getElementById("stage");
+    const gradeSelect = document.getElementById("grade");
+    const studySelect = document.getElementById("study-type");
+
+    function enforceStudyRule() {
+      const allowedLangGrades = [
+        "أولى إعدادي",
+        "تانية إعدادي",
+        "تالتة إعدادي",
+        "أولى ثانوي"
+      ];
+      const langOption = studySelect.querySelector('option[value="لغات"]');
+      if (!allowedLangGrades.includes(gradeSelect.value)) {
+        studySelect.value = "عربي";
+        if (langOption) langOption.disabled = true;
+      } else {
+        if (langOption) langOption.disabled = false;
+      }
+    }
+
+    stageSelect.addEventListener("change", () => {
+      gradeSelect.value = stageSelect.value === "إعدادي" ? "أولى إعدادي" : "أولى ثانوي";
+      enforceStudyRule();
+    });
+    gradeSelect.addEventListener("change", enforceStudyRule);
+    enforceStudyRule();
+
+    // تحديث واجهة الدخول حسب الدور والوضع
+    function updateAuthUI() {
+      hideAlert(statusBox);
+      if (currentRole === "teacher") {
+        currentMode = "login";
+        modeTabsContainer.classList.add("hidden");
+        nameGroup.classList.add("hidden");
+        studentFields.classList.add("hidden");
+        identifierLabel.textContent = currentLang === "ar" ? "البريد الإلكتروني للمعلم" : "Teacher Email";
+        identifierInput.placeholder = TEACHER_EMAIL;
+        submitBtn.textContent = currentLang === "ar" ? "دخول لوحة المعلم" : "Teacher Login";
+      } else {
+        modeTabsContainer.classList.remove("hidden");
+        identifierLabel.textContent = currentLang === "ar" ? "رقم الهاتف" : "Phone Number";
+        identifierInput.placeholder = "01012345678";
+        if (currentMode === "register") {
+          nameGroup.classList.remove("hidden");
+          studentFields.classList.remove("hidden");
+          submitBtn.textContent = currentLang === "ar" ? "إنشاء حساب جديد" : "Create Account";
+        } else {
+          nameGroup.classList.add("hidden");
+          studentFields.classList.add("hidden");
+          submitBtn.textContent = currentLang === "ar" ? "تسجيل الدخول" : "Login";
+        }
+      }
+    }
+
+    roleBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        roleBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRole = btn.dataset.role;
+        updateAuthUI();
+      });
+    });
+
+    modeTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        modeTabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentMode = tab.dataset.mode;
+        updateAuthUI();
+      });
+    });
+
+    // الوضع الليلي والنهاري
+    const themeToggle = document.getElementById("theme-toggle");
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light-mode");
+      const isLight = document.body.classList.contains("light-mode");
+      themeToggle.textContent = isLight
+        ? (currentLang === "ar" ? "🌙 الوضع الليلي" : "🌙 Dark Mode")
+        : (currentLang === "ar" ? "☀️ الوضع النهاري" : "☀️ Light Mode");
+    });
+
+    // تبديل اللغة (عربي / English)
+    const langToggle = document.getElementById("lang-toggle");
+    langToggle.addEventListener("click", () => {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      langToggle.textContent = currentLang === "ar" ? "English" : "العربية";
+      document.getElementById("home-btn").textContent = currentLang === "ar" ? "الرئيسية" : "Home";
+      document.getElementById("role-student-btn").textContent = currentLang === "ar" ? "🎓 طالب" : "🎓 Student";
+      document.getElementById("role-teacher-btn").textContent = currentLang === "ar" ? "👨‍🏫 معلم" : "👨‍🏫 Teacher";
+      document.getElementById("tab-login-btn").textContent = currentLang === "ar" ? "تسجيل الدخول" : "Login";
+      document.getElementById("tab-register-btn").textContent = currentLang === "ar" ? "إنشاء حساب جديد" : "Sign Up";
+      updateAuthUI();
+    });
+
+    // زر تثبيت التطبيق PWA
+    const installBtn = document.getElementById("install-btn");
+    window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove("hidden");
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+    });
 
-      const phone = normalizePhone(document.getElementById("phone").value);
-      const password = document.getElementById("password").value;
-      const stage = document.getElementById("stage").value;
-      const grade = document.getElementById("grade").value;
-      const studyType = document.getElementById("study-type").value;
+    // ================= تحويل رابط الفيديو لصيغة قابلة للتشغيل =================
+    function buildVideoEmbed(url) {
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allowfullscreen></iframe>`;
+      }
+      return `<video controls src="${url}"></video>`;
+    }
 
-      if (!phone) {
-        showStatus("error", "من فضلك أدخل رقم الهاتف.");
+    // ================= فتح لوحة الطالب =================
+    async function openStudentDashboard(studentProfile) {
+      authView.classList.add("hidden");
+      teacherView.classList.add("hidden");
+      studentView.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+
+      document.getElementById("student-welcome-name").textContent =
+        `أهلاً بك يا ${studentProfile.full_name || "بطل"} 👋`;
+
+      document.getElementById("student-badges").innerHTML = `
+        <span class="pill">${studentProfile.stage}</span>
+        <span class="pill">${studentProfile.grade}</span>
+        <span class="pill">${studentProfile.study_type}</span>
+      `;
+
+      const grid = document.getElementById("student-lessons-grid");
+      grid.innerHTML = "<p>جاري تحميل الدروس...</p>";
+
+      const { data: lessons, error } = await supabaseClient
+        .from("lessons")
+        .select("*")
+        .eq("stage", studentProfile.stage)
+        .eq("grade", studentProfile.grade)
+        .in("study_type", [studentProfile.study_type, "الكل"])
+        .order("created_at", { ascending: false });
+
+      if (error || !lessons || lessons.length === 0) {
+        grid.innerHTML = `<p style="color: var(--text-muted);">لا توجد دروس مضافة لصفك الدراسي حتى الآن. تابع قريباً!</p>`;
         return;
       }
 
-      if (password.length < 6) {
-        showStatus("error", "كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+      grid.innerHTML = "";
+      lessons.forEach(lesson => {
+        const card = document.createElement("div");
+        card.className = "lesson-card";
+        card.innerHTML = `
+          <div>
+            <div class="lesson-meta">
+              <span class="lesson-tag">${lesson.grade}</span>
+              <span class="lesson-tag">${lesson.study_type}</span>
+            </div>
+            <h3>${lesson.title}</h3>
+            <p>${lesson.description || "شرح الدرس بالتفصيل"}</p>
+          </div>
+          <button type="button" class="watch-btn">▶️ مشاهدة الحصة الآن</button>
+        `;
+        card.querySelector(".watch-btn").addEventListener("click", () => {
+          const playerCard = document.getElementById("video-player-section");
+          playerCard.classList.remove("hidden");
+          document.getElementById("video-container").innerHTML = buildVideoEmbed(lesson.video_url);
+          document.getElementById("playing-lesson-title").textContent = lesson.title;
+          document.getElementById("playing-lesson-desc").textContent = lesson.description || "";
+          playerCard.scrollIntoView({ behavior: "smooth" });
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    // ================= فتح لوحة المعلم =================
+    async function openTeacherDashboard() {
+      authView.classList.add("hidden");
+      studentView.classList.add("hidden");
+      teacherView.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+
+      await loadTeacherLessons();
+      await loadStudentsTable();
+    }
+
+    async function loadTeacherLessons() {
+      const list = document.getElementById("teacher-lessons-list");
+      list.innerHTML = "<p>جاري التحميل...</p>";
+
+      const { data: lessons, error } = await supabaseClient
+        .from("lessons")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error || !lessons || lessons.length === 0) {
+        list.innerHTML = `<p style="color: var(--text-muted);">لم يتم نشر أي دروس بعد.</p>`;
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "جاري إنشاء الحساب...";
-      statusMessage.className = "alert-box";
+      list.innerHTML = "";
+      lessons.forEach(lesson => {
+        const card = document.createElement("div");
+        card.className = "lesson-card";
+        card.innerHTML = `
+          <div>
+            <div class="lesson-meta">
+              <span class="lesson-tag">${lesson.stage}</span>
+              <span class="lesson-tag">${lesson.grade}</span>
+              <span class="lesson-tag">${lesson.study_type}</span>
+            </div>
+            <h3>${lesson.title}</h3>
+            <p>${lesson.description || ""}</p>
+          </div>
+          <button type="button" class="btn-sm-del">🗑️ حذف الدرس</button>
+        `;
+        card.querySelector(".btn-sm-del").addEventListener("click", async () => {
+          if (!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
+          await supabaseClient.from("lessons").delete().eq("id", lesson.id);
+          loadTeacherLessons();
+        });
+        list.appendChild(card);
+      });
+    }
+
+    async function loadStudentsTable() {
+      const tbody = document.getElementById("students-table-body");
+      tbody.innerHTML = "<tr><td colspan='6'>جاري تحميل الطلاب...</td></tr>";
+
+      const { data: students, error } = await supabaseClient
+        .from("students")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error || !students || students.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='6'>لا يوجد طلاب مسجلون حالياً.</td></tr>";
+        return;
+      }
+
+      tbody.innerHTML = "";
+      students.forEach(st => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${st.full_name || "—"}</td>
+          <td>${st.phone}</td>
+          <td>${st.stage}</td>
+          <td>${st.grade}</td>
+          <td>${st.study_type}</td>
+          <td><button type="button" class="btn-sm-del">حذف</button></td>
+        `;
+        tr.querySelector(".btn-sm-del").addEventListener("click", async () => {
+          if (!confirm(`حذف الطالب ${st.full_name || st.phone}؟`)) return;
+          await supabaseClient.from("students").delete().eq("id", st.id);
+          loadStudentsTable();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    // إضافة درس جديد من لوحة المعلم
+    document.getElementById("add-lesson-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("save-lesson-btn");
+      const lessonStatus = document.getElementById("lesson-status");
+      saveBtn.disabled = true;
+      hideAlert(lessonStatus);
 
       try {
-        // 1. إنشاء حساب المصادقة أولاً بدون عمل select مسبق على students قبل تسجيل الدخول
-        const internalEmail = `${phone}@algawish-academy.local`;
-
-        const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-          email: internalEmail,
-          password: password,
-          options: {
-            data: {
-              phone: phone,
-              stage: stage,
-              grade: grade,
-              study_type: studyType
-            }
+        const { error } = await supabaseClient.from("lessons").insert([
+          {
+            title: document.getElementById("lesson-title").value.trim(),
+            stage: document.getElementById("lesson-stage").value,
+            grade: document.getElementById("lesson-grade").value,
+            study_type: document.getElementById("lesson-study").value,
+            video_url: document.getElementById("lesson-video").value.trim(),
+            description: document.getElementById("lesson-desc").value.trim()
           }
-        });
+        ]);
 
-        if (authError) {
-          if (authError.message.toLowerCase().includes("already registered")) {
-            throw new Error("رقم الهاتف مسجل بالفعل. جرّب تسجيل الدخول مباشرة.");
-          }
-          throw new Error(authError.message);
-        }
-
-        const userId = authData.user?.id;
-        if (!userId) {
-          throw new Error("تعذر الحصول على معرّف المستخدم بعد إنشاء الحساب.");
-        }
-
-        // تأكيد وجود جلسة نشطة قبل الإدخال في جدول students
-        if (!authData.session) {
-          const { error: signInError } = await supabaseClient.auth.signInWithPassword({
-            email: internalEmail,
-            password: password
-          });
-          if (signInError) {
-            throw new Error("تم إنشاء الحساب ولكن يلزم إيقاف Confirm email في Supabase لتفعيل الجلسة تلقائياً.");
-          }
-        }
-
-        // 2. إدخال سجل الطالب بنفس معرف المستخدم (auth.uid()) لتحقيق students_id_fkey و RLS
-        const { error: insertError } = await supabaseClient
-          .from("students")
-          .insert([
-            {
-              id: userId,
-              phone: phone,
-              password: password,
-              stage: stage,
-              grade: grade,
-              study_type: studyType
-            }
-          ]);
-
-        if (insertError) {
-          throw new Error(`تعذر إنشاء الحساب: ${insertError.message}`);
-        }
-
-        showStatus("success", "تم إنشاء الحساب وحفظ بيانات الطالب بنجاح!");
-        form.reset();
-
-        // إذا أردت التحويل لصفحة أخرى بعد النجاح، أزل التعليق عن السطر التالي:
-        // window.location.href = "dashboard.html";
+        if (error) throw new Error(error.message);
+        showAlert(lessonStatus, "success", "تم نشر الدرس بنجاح!");
+        e.target.reset();
+        loadTeacherLessons();
       } catch (err) {
-        showStatus("error", err.message || "حدث خطأ غير متوقع أثناء إنشاء الحساب.");
+        showAlert(lessonStatus, "error", "تعذر نشر الدرس: " + err.message);
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "إنشاء حساب جديد";
+        saveBtn.disabled = false;
       }
     });
+
+    // التبديل بين تبويبات لوحة المعلم
+    document.querySelectorAll(".t-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".t-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.ttab;
+        document.getElementById("lessons-tab").classList.toggle("hidden", target !== "lessons-tab");
+        document.getElementById("students-tab").classList.toggle("hidden", target !== "students-tab");
+      });
+    });
+
+    // ================= معالجة تسجيل الدخول وإنشاء الحساب =================
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const identifier = identifierInput.value.trim();
+      const password = document.getElementById("password").value;
+
+      submitBtn.disabled = true;
+      hideAlert(statusBox);
+
+      try {
+        // 1. دخول المعلم
+        if (currentRole === "teacher") {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: identifier,
+            password: password
+          });
+          if (error) throw new Error("بيانات دخول المعلم غير صحيحة.");
+          await openTeacherDashboard();
+          return;
+        }
+
+        // 2. تجهيز بريد الطالب الداخلي من رقم الهاتف
+        const cleanPhone = identifier.replace(/\s+/g, "");
+        const studentEmail = `${cleanPhone}@algawish-academy.local`;
+
+        if (currentMode === "login") {
+          // تسجيل دخول الطالب
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: studentEmail,
+            password: password
+          });
+          if (error) throw new Error("رقم الهاتف أو كلمة المرور غير صحيحة.");
+
+          const { data: profile, error: profErr } = await supabaseClient
+            .from("students")
+            .select("*")
+            .eq("id", data.user.id)
+            .single();
+
+          if (profErr || !profile) {
+            throw new Error("تعذر جلب بيانات الطالب من قاعدة البيانات.");
+          }
+
+          await openStudentDashboard(profile);
+        } else {
+          // إنشاء حساب طالب جديد (signUp أولاً بدون أي select مسبق قبل الدخول)
+          const fullName = document.getElementById("full-name").value.trim();
+          const stage = stageSelect.value;
+          const grade = gradeSelect.value;
+          const studyType = studySelect.value;
+
+          const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+            email: studentEmail,
+            password: password
+          });
+
+          if (authError) {
+            if (authError.message.toLowerCase().includes("already registered")) {
+              throw new Error("رقم الهاتف مسجل بالفعل. اختر (تسجيل الدخول) من الأعلى.");
+            }
+            throw new Error(authError.message);
+          }
+
+          const userId = authData.user?.id;
+          if (!userId) throw new Error("تعذر إنشاء معرف المستخدم.");
+
+          const newStudent = {
+            id: userId,
+            full_name: fullName,
+            phone: cleanPhone,
+            password: password,
+            stage: stage,
+            grade: grade,
+            study_type: studyType
+          };
+
+          const { error: insertError } = await supabaseClient
+            .from("students")
+            .insert([newStudent]);
+
+          if (insertError) {
+            throw new Error(`تعذر حفظ بيانات الطالب: ${insertError.message}`);
+          }
+
+          await openStudentDashboard(newStudent);
+        }
+      } catch (err) {
+        showAlert(statusBox, "error", err.message);
+      } finally {
+        submitBtn.disabled = false;
+        updateAuthUI();
+      }
+    });
+
+    // تسجيل الخروج والعودة للرئيسية
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      studentView.classList.add("hidden");
+      teacherView.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      authView.classList.remove("hidden");
+      authForm.reset();
+      updateAuthUI();
+    }
+
+    logoutBtn.addEventListener("click", handleLogout);
+    document.getElementById("home-btn").addEventListener("click", handleLogout);
+
+    // استعادة الجلسة تلقائياً عند تحديث الصفحة
+    (async function restoreSession() {
+      if (SUPABASE_URL === "YOUR_SUPABASE_PROJECT_URL") return;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+
+      if (session.user.email === TEACHER_EMAIL) {
+        await openTeacherDashboard();
+      } else {
+        const { data: profile } = await supabaseClient
+          .from("students")
+          .select("*")
+          .eq("id", session.user.id)
+          .single();
+        if (profile) await openStudentDashboard(profile);
+      }
+    })();
   </script>
 </body>
 </html>
